@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-<<<<<<< Updated upstream
 import {
   supabase,
   BLOG_IMAGES_BUCKET,
@@ -10,11 +9,11 @@ import {
   getVideoEmbedInfo,
   normalizeAdmissionRow,
 } from '../supabase';
-import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_GRADE_GROUPS } from '../utils/achievementConfig';
-=======
-import { supabase, BLOG_IMAGES_BUCKET, normalizeBlogRow, packLegacyBlogPayload, getVideoEmbedInfo } from '../supabase';
-import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_GRADE_GROUPS, DEFAULT_ACHIEVEMENTS_SEED } from '../utils/achievementConfig';
->>>>>>> Stashed changes
+import {
+  ACHIEVEMENT_CATEGORIES,
+  ACHIEVEMENT_GRADE_GROUPS,
+  DEFAULT_ACHIEVEMENTS_SEED,
+} from '../utils/achievementConfig';
 import {
   uploadAchievementPhotoToR2,
   deleteAchievementPhotoFromR2,
