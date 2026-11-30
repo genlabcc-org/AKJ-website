@@ -55,8 +55,9 @@
 }
 
 .akj-preloader-logo {
-  width: clamp(56px, 6vw, 76px);
-  height: clamp(56px, 6vw, 76px);
+  width: auto;
+  max-width: 240px;
+  height: clamp(60px, 7vw, 88px);
   object-fit: contain;
   display: block;
 }

@@ -259,8 +259,8 @@ export default function Navbar() {
         <div className="site-header-inner">
           <Link to="/" className="site-brand" aria-label="AKJ Home">
             <img
-              src="/images/akj-logo.svg"
-              alt="AKJ Logo"
+              src="/images/AKJ LOGO End 1.png"
+              alt="AKJ International School Logo"
               className="site-logo-img"
             />
           </Link>

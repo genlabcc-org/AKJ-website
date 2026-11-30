@@ -1479,6 +1479,22 @@
   align-items: center;
 }
 
+.logip-achievement-info-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.logip-achievement-title-cell {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .logip-achievement-desc-cell {
   font-size: 12.5px;
   font-weight: 500;

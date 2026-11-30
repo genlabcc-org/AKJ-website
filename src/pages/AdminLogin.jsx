@@ -66,7 +66,7 @@ export default function AdminLogin() {
             {/* Brand Logo Icon */}
             <Link to="/" className="admin-brand-mark" aria-label="Back to Home">
               <img
-                src="/images/akj-logo.svg"
+                src="/images/AKJ LOGO End 1.png"
                 alt="AKJ Logo"
                 className="admin-brand-logo"
               />

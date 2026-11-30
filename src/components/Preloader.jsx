@@ -104,7 +104,7 @@ export default function Preloader({ onComplete, onRevealStart }) {
         <div className="akj-preloader-center-wrap">
           <div ref={centerRef} className="akj-preloader-center">
             <img
-              src="/images/akj-logo.svg"
+              src="/images/AKJ LOGO End 1.png"
               alt="AKJ International School"
               className="akj-preloader-logo"
             />

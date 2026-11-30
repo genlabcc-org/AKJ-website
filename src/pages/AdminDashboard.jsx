@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+<<<<<<< Updated upstream
 import {
   supabase,
   BLOG_IMAGES_BUCKET,
@@ -10,6 +11,10 @@ import {
   normalizeAdmissionRow,
 } from '../supabase';
 import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_GRADE_GROUPS } from '../utils/achievementConfig';
+=======
+import { supabase, BLOG_IMAGES_BUCKET, normalizeBlogRow, packLegacyBlogPayload, getVideoEmbedInfo } from '../supabase';
+import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_GRADE_GROUPS, DEFAULT_ACHIEVEMENTS_SEED } from '../utils/achievementConfig';
+>>>>>>> Stashed changes
 import {
   uploadAchievementPhotoToR2,
   deleteAchievementPhotoFromR2,
@@ -125,6 +130,7 @@ export default function AdminDashboard() {
   const [editingAchievementId, setEditingAchievementId] = useState(null);
   const [achievementCategory, setAchievementCategory] = useState(ACHIEVEMENT_CATEGORIES[0]);
   const [achievementGrade, setAchievementGrade] = useState('');
+  const [achievementTitle, setAchievementTitle] = useState('');
   const [achievementPhoto, setAchievementPhoto] = useState('');
   const [achievementDescription, setAchievementDescription] = useState('');
   const [achievementStatus, setAchievementStatus] = useState('Published');
@@ -133,6 +139,7 @@ export default function AdminDashboard() {
   const [achievementUploadNote, setAchievementUploadNote] = useState('');
   const [achievementError, setAchievementError] = useState('');
   const [isSavingAchievement, setIsSavingAchievement] = useState(false);
+  const [isSeedingAchievements, setIsSeedingAchievements] = useState(false);
 
   // Delete Achievement confirmation modal state
   const [achievementToDelete, setAchievementToDelete] = useState(null);
@@ -1076,6 +1083,7 @@ export default function AdminDashboard() {
     setEditingAchievementId(null);
     setAchievementCategory(ACHIEVEMENT_CATEGORIES[0]);
     setAchievementGrade('');
+    setAchievementTitle('');
     setAchievementPhoto('');
     setAchievementDescription('');
     setAchievementStatus('Published');
@@ -1089,6 +1097,7 @@ export default function AdminDashboard() {
     setEditingAchievementId(item.id);
     setAchievementCategory(item.category || ACHIEVEMENT_CATEGORIES[0]);
     setAchievementGrade(item.grade || '');
+    setAchievementTitle(item.title || item.focus || '');
     setAchievementPhoto(item.photo || '');
     setAchievementDescription(item.description || '');
     setAchievementStatus(item.status || 'Published');
@@ -1122,6 +1131,7 @@ export default function AdminDashboard() {
     const payload = {
       category: achievementCategory.trim(),
       grade: achievementGrade.trim(),
+      title: achievementTitle.trim(),
       photo: achievementPhoto.trim(),
       description: achievementDescription.trim(),
       status: achievementStatus,
@@ -1129,12 +1139,26 @@ export default function AdminDashboard() {
 
     if (editingAchievementId !== null) {
       if (supabase) {
-        const { data, error } = await supabase
+        let { data, error } = await supabase
           .from('achievements')
           .update(payload)
           .eq('id', editingAchievementId)
           .select()
           .single();
+
+        // If 'title' column doesn't exist on remote table, fallback gracefully
+        if (error && error.message?.includes('title')) {
+          const fallbackPayload = { ...payload };
+          delete fallbackPayload.title;
+          const retryRes = await supabase
+            .from('achievements')
+            .update(fallbackPayload)
+            .eq('id', editingAchievementId)
+            .select()
+            .single();
+          data = retryRes.data;
+          error = retryRes.error;
+        }
 
         const updatedItem =
           !error && data ? data : { id: editingAchievementId, ...payload };
@@ -1149,11 +1173,24 @@ export default function AdminDashboard() {
         );
       }
     } else if (supabase) {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('achievements')
         .insert([payload])
         .select()
         .single();
+
+      // If 'title' column doesn't exist on remote table, fallback gracefully
+      if (error && error.message?.includes('title')) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.title;
+        const retryRes = await supabase
+          .from('achievements')
+          .insert([fallbackPayload])
+          .select()
+          .single();
+        data = retryRes.data;
+        error = retryRes.error;
+      }
 
       if (!error && data) {
         setAchievements((prev) => [data, ...prev]);
@@ -1167,6 +1204,47 @@ export default function AdminDashboard() {
     setIsSavingAchievement(false);
     setEditingAchievementId(null);
     setIsCreatingAchievement(false);
+  };
+
+  const handleSeedAchievements = async () => {
+    if (!window.confirm('Populate the database with the 24 standard Cambridge milestone records? This ensures all 6 categories are immediately editable in the database and saved with Cloudflare R2 photos.')) {
+      return;
+    }
+    setIsSeedingAchievements(true);
+    try {
+      if (supabase) {
+        let { data, error } = await supabase
+          .from('achievements')
+          .insert(DEFAULT_ACHIEVEMENTS_SEED)
+          .select();
+
+        if (error && error.message?.includes('title')) {
+          const fallbackSeed = DEFAULT_ACHIEVEMENTS_SEED.map(({ title, description, ...rest }) => ({
+            ...rest,
+            description: title ? `${title}: ${description}` : description,
+          }));
+          const retryRes = await supabase
+            .from('achievements')
+            .insert(fallbackSeed)
+            .select();
+          data = retryRes.data;
+          error = retryRes.error;
+        }
+
+        if (!error && Array.isArray(data)) {
+          setAchievements(data);
+          setDbNotice('Successfully initialized database with 24 milestone records!');
+        } else {
+          setAchievements(DEFAULT_ACHIEVEMENTS_SEED.map((s, idx) => ({ id: Date.now() + idx, ...s })));
+        }
+      } else {
+        setAchievements(DEFAULT_ACHIEVEMENTS_SEED.map((s, idx) => ({ id: Date.now() + idx, ...s })));
+      }
+    } catch (err) {
+      console.warn('Failed to seed achievements:', err);
+    } finally {
+      setIsSeedingAchievements(false);
+    }
   };
 
   const handleConfirmDeleteAchievement = async () => {
@@ -1347,7 +1425,7 @@ export default function AdminDashboard() {
 
         <Link to="/" className="logip-mobile-brand" aria-label="AKJ Home">
           <img
-            src="/images/akj-logo.svg"
+            src="/images/AKJ LOGO End 1.png"
             alt="AKJ Logo"
             className="logip-mobile-brand-logo"
           />
@@ -1376,7 +1454,7 @@ export default function AdminDashboard() {
           <div className="logip-sidebar-head">
             <Link to="/" className="logip-brand" aria-label="AKJ Home">
               <img
-                src="/images/akj-logo.svg"
+                src="/images/AKJ LOGO End 1.png"
                 alt="AKJ Logo"
                 className="logip-brand-logo"
               />
@@ -2614,6 +2692,21 @@ export default function AdminDashboard() {
                   </select>
                 </div>
 
+                <div className="logip-field-group">
+                  <label htmlFor="achievement-title-input">Title / Focus</label>
+                  <input
+                    id="achievement-title-input"
+                    type="text"
+                    className="logip-pill-input"
+                    value={achievementTitle}
+                    onChange={(e) => {
+                      setAchievementTitle(e.target.value);
+                      if (achievementError) setAchievementError('');
+                    }}
+                    placeholder="e.g. Foundational Mastery, Science Olympiad Gold..."
+                  />
+                </div>
+
                 <div className="logip-field-group logip-editor-group">
                   <label htmlFor="achievement-desc-area">Description</label>
                   <textarea
@@ -3046,28 +3139,41 @@ export default function AdminDashboard() {
                   <span>Export CSV</span>
                 </button>
               ) : (
-                <button
-                  type="button"
-                  className="logip-add-btn"
-                  onClick={() => {
-                    if (activeTab === 'blogs') {
-                      handleOpenCreateBlog();
-                    } else if (activeTab === 'videos') {
-                      handleOpenCreateVideo();
-                    } else {
-                      handleOpenCreateAchievement();
-                    }
-                  }}
-                >
-                  <span>+</span>
-                  <span>
-                    {activeTab === 'blogs'
-                      ? 'New Blog'
-                      : activeTab === 'videos'
-                        ? 'New Video'
-                        : 'Add'}
-                  </span>
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {activeTab === 'achievements' && achievements.length === 0 && (
+                    <button
+                      type="button"
+                      className="logip-cancel-pill"
+                      onClick={handleSeedAchievements}
+                      disabled={isSeedingAchievements}
+                      title="Load standard 24 Cambridge milestones into database"
+                    >
+                      {isSeedingAchievements ? 'Seeding...' : 'Seed 24 Milestones'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="logip-add-btn"
+                    onClick={() => {
+                      if (activeTab === 'blogs') {
+                        handleOpenCreateBlog();
+                      } else if (activeTab === 'videos') {
+                        handleOpenCreateVideo();
+                      } else {
+                        handleOpenCreateAchievement();
+                      }
+                    }}
+                  >
+                    <span>+</span>
+                    <span>
+                      {activeTab === 'blogs'
+                        ? 'New Blog'
+                        : activeTab === 'videos'
+                          ? 'New Video'
+                          : 'New Achievement'}
+                    </span>
+                  </button>
+                </div>
               )}
             </div>
 
@@ -3515,10 +3621,22 @@ export default function AdminDashboard() {
 
                   <div className="logip-table-body">
                     {filteredAchievements.length === 0 ? (
-                      <div className="logip-empty-row">
-                        {dbLoading
-                          ? 'Loading achievements...'
-                          : 'No achievements yet. Click "+ New Achievements" to add one.'}
+                      <div className="logip-empty-row" style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center', padding: '32px 16px' }}>
+                        <span>
+                          {dbLoading
+                            ? 'Loading achievements...'
+                            : 'No achievements found. Add a new achievement or initialize standard milestones.'}
+                        </span>
+                        {!dbLoading && (
+                          <button
+                            type="button"
+                            className="logip-publish-pill"
+                            onClick={handleSeedAchievements}
+                            disabled={isSeedingAchievements}
+                          >
+                            {isSeedingAchievements ? 'Seeding...' : 'Seed 24 Cambridge Milestones to Database'}
+                          </button>
+                        )}
                       </div>
                     ) : (
                       filteredAchievements.map((item) => {
@@ -3541,12 +3659,17 @@ export default function AdminDashboard() {
                                   </svg>
                                 </div>
                               )}
-                              <span
-                                className="logip-achievement-desc-cell"
-                                title={item.description}
-                              >
-                                {item.description}
-                              </span>
+                              <div className="logip-achievement-info-cell">
+                                {item.title && (
+                                  <strong className="logip-achievement-title-cell">{item.title}</strong>
+                                )}
+                                <span
+                                  className="logip-achievement-desc-cell"
+                                  title={item.description}
+                                >
+                                  {item.description}
+                                </span>
+                              </div>
                             </div>
 
                             <div className="logip-cell-text">

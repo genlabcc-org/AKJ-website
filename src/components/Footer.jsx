@@ -62,16 +62,10 @@ export default function Footer() {
   return (
       /* FOOTER SECTION (Curtain reveal under main content on desktop) */
       <footer ref={footerRef} className="akj-footer-section" aria-label="Site Footer">
-        {/* BACKGROUND IMAGE: WHITE EDUCATIONAL DOODLE BANNER (INSTEAD OF RED) */}
-        <div className="akj-footer-bg">
-          <img
-            src="/images/Footer_white_banner.jpg"
-            alt="Cambridge educational doodle banner"
-            className="akj-footer-bg-img"
-          />
-        </div>
+        {/* SOLID #1E459F ROYAL BLUE BACKGROUND */}
+        <div className="akj-footer-bg" aria-hidden="true" />
 
-        {/* OVERLAPPING SOLID WHITE CARD (WHITE TEMPLATE - NOT BLUE) */}
+        {/* OVERLAPPING SOLID WHITE CARD */}
         <div className="akj-footer-card">
           <div className="akj-footer-card-inner">
             {/* 4-COLUMN MAIN GRID */}
@@ -81,13 +75,13 @@ export default function Footer() {
                 <div className="akj-footer-logo-box">
                   <Link to="/" aria-label="AKJ International School Home">
                     <img
-                      src="/images/akj-logo.svg"
+                      src="/images/AKJ LOGO End 1.png"
                       alt="AKJ International School Logo"
                       className="akj-footer-logo-img"
                     />
                   </Link>
                 </div>
-                <h3 className="akj-footer-brand-title">AKJ International School</h3>
+                
                 <p className="akj-footer-brand-desc">
                   One seamless Cambridge journey from EY1 to Grade 10—building confident, reflective, and innovative learners.
                 </p>
@@ -126,18 +120,11 @@ export default function Footer() {
                       strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                     </svg>
-                    <a
-                      href="https://www.google.com/maps/place/AKJ+International+School/@8.2332383,77.3384014,871m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3b04f9e24bc806ed:0x20591399153dd220!8m2!3d8.2332383!4d77.3409817!16s%2Fg%2F11zcjfkhv1"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="akj-footer-contact-link"
-                    >
-                      Tirunelveli Highway, opposite Iyangar Bakery,<br />
-                      Thiruvananthapuram,<br />
-                      Kumaracoil, Tamil Nadu 629175
+                    <a href="mailto:info@akjinternationalschool.org" className="akj-footer-contact-link">
+                      info@akjinternationalschool.org
                     </a>
                   </div>
 
@@ -174,11 +161,18 @@ export default function Footer() {
                       strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
                     </svg>
-                    <a href="mailto:info@akjinternationalschool.org" className="akj-footer-contact-link">
-                      info@akjinternationalschool.org
+                    <a
+                      href="https://www.google.com/maps/place/AKJ+International+School/@8.2332383,77.3384014,871m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3b04f9e24bc806ed:0x20591399153dd220!8m2!3d8.2332383!4d77.3409817!16s%2Fg%2F11zcjfkhv1"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="akj-footer-contact-link"
+                    >
+                      Tirunelveli Highway, opposite Iyangar Bakery,<br />
+                      Thiruvananthapuram,<br />
+                      Kumaracoil, Tamil Nadu 629175
                     </a>
                   </div>
                 </div>

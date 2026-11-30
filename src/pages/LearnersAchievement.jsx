@@ -3,228 +3,11 @@ import { supabase } from '../supabase';
 import {
   normalizeAchievementCategoryId,
   getAchievementGradeStage,
+  getAchievementStageLabel,
+  DEFAULT_CATEGORY_DEFINITIONS,
+  DEFAULT_ACHIEVEMENTS_SEED,
 } from '../utils/achievementConfig';
 import './LearnersAchievement.css';
-
-const LEARNER_CATEGORIES = [
-  {
-    id: 'academics',
-    title: 'ACADEMICS',
-    scope: 'EY1 – GRADE 10',
-    desc: 'Celebrating intellectual curiosity, scientific enquiry and independent project work from foundational years to IGCSE.',
-    stages: [
-      {
-        id: 'acad-ey',
-        stage: 'Early Years',
-        grades: 'EY1, EY2, EY3',
-        focus: 'Early Enquiry & Number Sense',
-        highlight: 'Curiosity-led exploration, tactile counting, talk and guided observation.',
-      },
-      {
-        id: 'acad-primary',
-        stage: 'Primary',
-        grades: 'Grade 1 – Grade 5',
-        focus: 'Foundational Mastery',
-        highlight: 'Strong foundations in English, Mathematics and Cambridge Science with hands-on investigation.',
-        image: '/images/s14.JPG',
-      },
-      {
-        id: 'acad-lower-sec',
-        stage: 'Lower Secondary',
-        grades: 'Grade 6 – Grade 8',
-        focus: 'Analytical & Experimental Enquiry',
-        highlight: 'Deeper analytical thinking, laboratory experiments, and cross-disciplinary projects.',
-      },
-      {
-        id: 'acad-igcse',
-        stage: 'Upper Secondary',
-        grades: 'Grade 9 – Grade 10',
-        focus: 'IGCSE Research & Projects',
-        highlight: 'Rigorous coursework, extended investigations, and internationally recognised academic excellence.',
-      },
-    ],
-  },
-  {
-    id: 'arts-creativity',
-    title: 'ARTS & CREATIVITY',
-    scope: 'EY1 – GRADE 10',
-    desc: 'From a first painting in EY1 to mature visual arts, design and performance projects in Grade 10.',
-    stages: [
-      {
-        id: 'arts-ey',
-        stage: 'Early Years',
-        grades: 'EY1, EY2, EY3',
-        focus: 'First Paintings & Mark-Making',
-        highlight: 'Free sensory painting, colour mixing, fine motor exploration and joyful creative play.',
-      },
-      {
-        id: 'arts-primary',
-        stage: 'Primary',
-        grades: 'Grade 1 – Grade 5',
-        focus: 'Visual Arts & Craftsmanship',
-        highlight: 'Technique building in sketching, clay, mixed-media composition and choral music.',
-      },
-      {
-        id: 'arts-lower-sec',
-        stage: 'Lower Secondary',
-        grades: 'Grade 6 – Grade 8',
-        focus: 'Creative Interpretation',
-        highlight: 'Thematic installations, theatrical performance, and digital design portfolio pieces.',
-      },
-      {
-        id: 'arts-igcse',
-        stage: 'Upper Secondary',
-        grades: 'Grade 9 – Grade 10',
-        focus: 'IGCSE Art & Design Portfolios',
-        highlight: 'Independent studio practice, conceptual art studies, and exhibition curation.',
-      },
-    ],
-  },
-  {
-    id: 'sports',
-    title: 'SPORTS',
-    scope: 'EY1 – GRADE 10',
-    desc: 'Nurturing physical fitness, gross motor coordination, teamwork and athletic perseverance across all grades.',
-    stages: [
-      {
-        id: 'sport-ey',
-        stage: 'Early Years',
-        grades: 'EY1, EY2, EY3',
-        focus: 'Motor Skills & Playful Movement',
-        highlight: 'Balance, spatial awareness, obstacle play and joyful physical activity.',
-      },
-      {
-        id: 'sport-primary',
-        stage: 'Primary',
-        grades: 'Grade 1 – Grade 5',
-        focus: 'Athletics & Team Fundamentals',
-        highlight: 'Track and field, gymnastics, ball games, and learning sportsmanship and team cooperation.',
-      },
-      {
-        id: 'sport-lower-sec',
-        stage: 'Lower Secondary',
-        grades: 'Grade 6 – Grade 8',
-        focus: 'Discipline & Competitive Games',
-        highlight: 'Inter-house tournaments, endurance building, tactical play, and individual athletics.',
-      },
-      {
-        id: 'sport-igcse',
-        stage: 'Upper Secondary',
-        grades: 'Grade 9 – Grade 10',
-        focus: 'Athletic Leadership & Representation',
-        highlight: 'School squad representation, advanced fitness conditioning, and tournament leadership.',
-      },
-    ],
-  },
-  {
-    id: 'competitions',
-    title: 'COMPETITIONS',
-    scope: 'EY1 – GRADE 10',
-    desc: 'Opportunities for learners to challenge themselves, build confidence and represent the school with pride.',
-    stages: [
-      {
-        id: 'comp-ey',
-        stage: 'Early Years',
-        grades: 'EY1, EY2, EY3',
-        focus: 'Early Expression & Rhyme',
-        highlight: 'Classroom recitation, storytelling, and joyful early stage participation.',
-      },
-      {
-        id: 'comp-primary',
-        stage: 'Primary',
-        grades: 'Grade 1 – Grade 5',
-        focus: 'Spelling Bees, Elocution & Quizzes',
-        highlight: 'District spelling bees, public speaking contests, mental math challenges and science quizzes.',
-      },
-      {
-        id: 'comp-lower-sec',
-        stage: 'Lower Secondary',
-        grades: 'Grade 6 – Grade 8',
-        focus: 'Olympiads, Debates & MUN',
-        highlight: 'Subject Olympiads, inter-school debates, Model United Nations and creative writing cups.',
-      },
-      {
-        id: 'comp-igcse',
-        stage: 'Upper Secondary',
-        grades: 'Grade 9 – Grade 10',
-        focus: 'Regional & National Contests',
-        highlight: 'National hackathons, Cambridge challenge competitions, and external scholarly events.',
-      },
-    ],
-  },
-  {
-    id: 'clubs',
-    title: 'CLUBS',
-    scope: 'EY1 – GRADE 10',
-    desc: 'Co-curricular passion spaces where learners explore robotics, coding, astronomy, reading and specialised interests.',
-    stages: [
-      {
-        id: 'club-ey',
-        stage: 'Early Years',
-        grades: 'EY1, EY2, EY3',
-        focus: 'Early Coding & Nature Club',
-        highlight: 'Bee-Bot navigation, campus nature walks, gardening and hands-on discovery.',
-      },
-      {
-        id: 'club-primary',
-        stage: 'Primary',
-        grades: 'Grade 1 – Grade 5',
-        focus: 'Robotics, Chess & Book Club',
-        highlight: 'Introductory block coding, strategic chess puzzles, and reader discussion circles.',
-      },
-      {
-        id: 'club-lower-sec',
-        stage: 'Lower Secondary',
-        grades: 'Grade 6 – Grade 8',
-        focus: 'STEM, Astronomy & Media',
-        highlight: 'Telescope stargazing sessions, sensor prototyping, and campus newsletter reporting.',
-      },
-      {
-        id: 'club-igcse',
-        stage: 'Upper Secondary',
-        grades: 'Grade 9 – Grade 10',
-        focus: 'Student-Led Societies',
-        highlight: 'Peer tutoring societies, debate clubs, coding symposiums, and community outreach circles.',
-      },
-    ],
-  },
-  {
-    id: 'leadership-service',
-    title: 'LEADERSHIP & SERVICE',
-    scope: 'EY1 – GRADE 10',
-    desc: 'Developing empathy, social responsibility and active global citizenship from early peer support to campus leadership.',
-    stages: [
-      {
-        id: 'lead-ey',
-        stage: 'Early Years',
-        grades: 'EY1, EY2, EY3',
-        focus: 'Classroom Care & Sharing',
-        highlight: 'Tidying together, empathy exercises, taking turns, and helping classmates.',
-      },
-      {
-        id: 'lead-primary',
-        stage: 'Primary',
-        grades: 'Grade 1 – Grade 5',
-        focus: 'Class Monitors & Peer Buddies',
-        highlight: 'Welcoming younger learners, library stewardship, and environmental clean-up drives.',
-      },
-      {
-        id: 'lead-lower-sec',
-        stage: 'Lower Secondary',
-        grades: 'Grade 6 – Grade 8',
-        focus: 'Student Council & Initiatives',
-        highlight: 'Organising house events, campus sustainability drives, and peer conflict resolution.',
-      },
-      {
-        id: 'lead-igcse',
-        stage: 'Upper Secondary',
-        grades: 'Grade 9 – Grade 10',
-        focus: 'Prefectorial Board & Community Action',
-        highlight: 'Head learners, house captains, mentoring younger grades, and local community service projects.',
-      },
-    ],
-  },
-];
 
 const GRADE_FILTER_OPTIONS = [
   { id: 'all', label: 'All Grades (EY1 – Grade 10)' },
@@ -241,8 +24,12 @@ export default function LearnersAchievement() {
   const [loadingAchievements, setLoadingAchievements] = useState(Boolean(supabase));
   const [selectedAchievement, setSelectedAchievement] = useState(null);
 
+  // Load published achievements from Supabase database
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase) {
+      setLoadingAchievements(false);
+      return;
+    }
     let active = true;
 
     const loadAchievements = async () => {
@@ -253,9 +40,11 @@ export default function LearnersAchievement() {
           .eq('status', 'Published')
           .order('id', { ascending: false });
 
-        if (active && !error && data) {
+        if (active && !error && Array.isArray(data)) {
           setLiveAchievements(data);
         }
+      } catch (err) {
+        console.warn('Error loading achievements from Supabase:', err);
       } finally {
         if (active) setLoadingAchievements(false);
       }
@@ -267,40 +56,48 @@ export default function LearnersAchievement() {
     };
   }, []);
 
+  // Group live achievements by normalized category ID
   const achievementsByCategory = useMemo(() => {
     const grouped = {};
     liveAchievements.forEach((item) => {
       const catId = normalizeAchievementCategoryId(item.category);
-      const stageId = getAchievementGradeStage(item.grade);
-      if (activeGradeFilter !== 'all' && stageId !== activeGradeFilter) {
-        return;
-      }
       if (!grouped[catId]) grouped[catId] = [];
       grouped[catId].push(item);
     });
     return grouped;
-  }, [liveAchievements, activeGradeFilter]);
+  }, [liveAchievements]);
 
-  const filteredCategories = LEARNER_CATEGORIES.map((cat) => {
-    const matchingStages = cat.stages.filter((stg) => {
-      if (activeGradeFilter === 'all') return true;
-      if (activeGradeFilter === 'ey') return stg.id.includes('-ey');
-      if (activeGradeFilter === 'primary') return stg.id.includes('-primary');
-      if (activeGradeFilter === 'lower-sec') return stg.id.includes('-lower-sec');
-      if (activeGradeFilter === 'igcse') return stg.id.includes('-igcse');
-      return true;
+  // Merge dynamic database content with category frameworks
+  // If database has records for a category, live records are rendered;
+  // otherwise, default seed milestones provide the baseline.
+  const renderedCategories = useMemo(() => {
+    return DEFAULT_CATEGORY_DEFINITIONS.map((catDef) => {
+      const liveForCat = achievementsByCategory[catDef.id] || [];
+      const defaultForCat = DEFAULT_ACHIEVEMENTS_SEED.filter(
+        (seed) => normalizeAchievementCategoryId(seed.category) === catDef.id
+      );
+
+      // Raw cards for this category: live database achievements take precedence if available
+      const rawCards = liveForCat.length > 0 ? liveForCat : defaultForCat;
+
+      // Filter by active grade tab
+      const filteredCards = rawCards.filter((card) => {
+        if (activeGradeFilter === 'all') return true;
+        const stage = getAchievementGradeStage(card.grade);
+        return stage === activeGradeFilter;
+      });
+
+      return {
+        ...catDef,
+        cards: filteredCards,
+        hasLiveRecords: liveForCat.length > 0,
+        totalCardsCount: rawCards.length,
+      };
+    }).filter((cat) => {
+      const matchesCategory = activeCategory === 'all' || cat.id === activeCategory;
+      return matchesCategory && cat.cards.length > 0;
     });
-
-    return {
-      ...cat,
-      stages: matchingStages,
-      uploadedAchievements: achievementsByCategory[cat.id] || [],
-    };
-  }).filter((cat) => {
-    const matchCategory =
-      activeCategory === 'all' || cat.id === activeCategory;
-    return matchCategory && (cat.stages.length > 0 || cat.uploadedAchievements.length > 0);
-  });
+  }, [achievementsByCategory, activeCategory, activeGradeFilter]);
 
   return (
     <div className="bbb-learners-page">
@@ -309,7 +106,7 @@ export default function LearnersAchievement() {
         <section className="bbb-learners-split-section">
           <div className="bbb-learners-left">
             <span className="bbb-learners-kicker">
-              LEARNERS' ACHIEVEMENT CORNER
+              LEARNERS&apos; ACHIEVEMENT CORNER
             </span>
           </div>
 
@@ -333,7 +130,7 @@ export default function LearnersAchievement() {
           </div>
         </section>
 
-        {/* BROWSE FILTERS (BY CATEGORY & BY GRADE — MATCHING TEAM PAGE) */}
+        {/* BROWSE FILTERS (BY CATEGORY & BY GRADE) */}
         <section className="bbb-learners-filter-section">
           <div className="bbb-learners-filter-header">
             <span className="bbb-learners-filter-label">BROWSE BY CATEGORY:</span>
@@ -341,8 +138,8 @@ export default function LearnersAchievement() {
               {loadingAchievements
                 ? 'LOADING ACHIEVEMENTS...'
                 : liveAchievements.length > 0
-                  ? `6 CAMBRIDGE CATEGORIES · ${liveAchievements.length} UPLOADED`
-                  : '6 CAMBRIDGE CATEGORIES'}
+                  ? `6 CAMBRIDGE CATEGORIES · ${liveAchievements.length} LIVE FROM DATABASE`
+                  : '6 CAMBRIDGE CATEGORIES · CLOUD-CONNECTED'}
             </span>
           </div>
 
@@ -358,7 +155,7 @@ export default function LearnersAchievement() {
             >
               All (6)
             </button>
-            {LEARNER_CATEGORIES.map((cat) => (
+            {DEFAULT_CATEGORY_DEFINITIONS.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -395,7 +192,7 @@ export default function LearnersAchievement() {
 
         {/* 2-COLUMN GROUPED SECTIONS (IDENTICAL LAYOUT TO TEAM PAGE) */}
         <div className="bbb-learners-roster">
-          {filteredCategories.map((cat) => (
+          {renderedCategories.map((cat) => (
             <section
               key={cat.id}
               className="bbb-learners-group-section"
@@ -415,78 +212,69 @@ export default function LearnersAchievement() {
                   <p className="bbb-learners-group-desc">{cat.desc}</p>
                 </div>
 
-                {/* RIGHT: UPLOADED ACHIEVEMENTS + PATHWAY CARDS GRID */}
+                {/* RIGHT: DYNAMIC ACHIEVEMENT CARDS GRID */}
                 <div className="bbb-learners-group-right">
-                  {cat.uploadedAchievements.length > 0 && (
-                    <div className="bbb-achievement-photos-grid">
-                      {cat.uploadedAchievements.map((ach) => (
+                  <div className="bbb-learners-cards-grid">
+                    {cat.cards.map((card, idx) => {
+                      const stageLabel =
+                        card.stage || getAchievementStageLabel(card.grade);
+                      const cardTitle =
+                        card.title || card.focus || `${stageLabel} Milestone`;
+                      const cardDesc =
+                        card.description || card.highlight || '';
+                      const cardPhoto = card.photo || card.image;
+                      const cardKey =
+                        card.id ?? `${cat.id}-${card.grade}-${idx}`;
+
+                      return (
                         <article
-                          key={ach.id}
-                          className="bbb-achievement-photo-card"
-                          onClick={() => setSelectedAchievement(ach)}
+                          key={cardKey}
+                          className={`bbb-learner-card ${cardPhoto ? 'has-image' : ''}`}
+                          onClick={() => {
+                            if (cardPhoto) {
+                              setSelectedAchievement({
+                                ...card,
+                                stageLabel,
+                                cardTitle,
+                                cardDesc,
+                                cardPhoto,
+                              });
+                            }
+                          }}
+                          style={{ cursor: cardPhoto ? 'pointer' : 'default' }}
                         >
-                          {ach.photo && (
-                            <div className="bbb-achievement-photo-wrap">
+                          {cardPhoto && (
+                            <div className="bbb-learner-photo-wrap">
                               <img
-                                src={ach.photo}
-                                alt={`${ach.category} - ${ach.grade}`}
-                                className="bbb-achievement-photo-img"
+                                src={cardPhoto}
+                                alt={`${cardTitle} - ${card.grade}`}
+                                className="bbb-learner-photo"
                                 loading="lazy"
                               />
                             </div>
                           )}
-                          <div className="bbb-achievement-photo-body">
+                          <div className="bbb-learner-card-content">
                             <div className="bbb-learner-card-header">
                               <span className="bbb-learner-stage-pill">
-                                {ach.category}
+                                {stageLabel}
                               </span>
                               <span className="bbb-learner-grades-tag">
-                                {ach.grade}
+                                {card.grade}
                               </span>
                             </div>
-                            <p className="bbb-learner-card-desc bbb-achievement-photo-desc">
-                              {ach.description}
-                            </p>
+
+                            <div className="bbb-learner-card-body">
+                              <h2 className="bbb-learner-card-title">
+                                {cardTitle}
+                              </h2>
+                              <p className="bbb-learner-card-desc">
+                                {cardDesc}
+                              </p>
+                            </div>
                           </div>
                         </article>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="bbb-learners-cards-grid">
-                    {cat.stages.map((stg) => (
-                      <article key={stg.id} className={`bbb-learner-card ${stg.image ? 'has-image' : ''}`}>
-                        {stg.image && (
-                          <div className="bbb-learner-photo-wrap">
-                            <img
-                              src={stg.image}
-                              alt={`${stg.stage} - ${stg.focus}`}
-                              className="bbb-learner-photo"
-                              loading="lazy"
-                            />
-                          </div>
-                        )}
-                        <div className="bbb-learner-card-content">
-                          <div className="bbb-learner-card-header">
-                            <span className="bbb-learner-stage-pill">
-                              {stg.stage}
-                            </span>
-                            <span className="bbb-learner-grades-tag">
-                              {stg.grades}
-                            </span>
-                          </div>
-
-                          <div className="bbb-learner-card-body">
-                            <h2 className="bbb-learner-card-title">
-                              {stg.focus}
-                            </h2>
-                            <p className="bbb-learner-card-desc">
-                              {stg.highlight}
-                            </p>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -513,25 +301,34 @@ export default function LearnersAchievement() {
             >
               &times;
             </button>
-            {selectedAchievement.photo && (
+            {selectedAchievement.cardPhoto && (
               <div className="bbb-achievement-modal-media">
                 <img
-                  src={selectedAchievement.photo}
-                  alt={`${selectedAchievement.category} - ${selectedAchievement.grade}`}
+                  src={selectedAchievement.cardPhoto}
+                  alt={`${selectedAchievement.cardTitle} - ${selectedAchievement.grade}`}
                 />
               </div>
             )}
             <div className="bbb-achievement-modal-body">
               <div className="bbb-learner-card-header">
                 <span className="bbb-learner-stage-pill">
-                  {selectedAchievement.category}
+                  {selectedAchievement.stageLabel ||
+                    selectedAchievement.category}
                 </span>
                 <span className="bbb-learner-grades-tag">
                   {selectedAchievement.grade}
                 </span>
               </div>
+              {selectedAchievement.cardTitle && (
+                <h3
+                  className="bbb-learner-card-title"
+                  style={{ marginBottom: '10px' }}
+                >
+                  {selectedAchievement.cardTitle}
+                </h3>
+              )}
               <p className="bbb-achievement-modal-desc">
-                {selectedAchievement.description}
+                {selectedAchievement.cardDesc}
               </p>
             </div>
           </div>
