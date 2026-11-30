@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { supabase, BLOG_IMAGES_BUCKET, normalizeBlogRow, packLegacyBlogPayload, getVideoEmbedInfo } from '../supabase';
+import {
+  supabase,
+  BLOG_IMAGES_BUCKET,
+  normalizeBlogRow,
+  packLegacyBlogPayload,
+  getVideoEmbedInfo,
+  normalizeAdmissionRow,
+} from '../supabase';
 import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_GRADE_GROUPS } from '../utils/achievementConfig';
 import {
   uploadAchievementPhotoToR2,
@@ -171,26 +178,29 @@ export default function AdminDashboard() {
         .order('id', { ascending: false });
 
       if (!admissionsError && admissionsData) {
-        setAdmissions(admissionsData);
+        setAdmissions(admissionsData.map(normalizeAdmissionRow));
       } else {
         // Fallback to localStorage if table doesn't exist yet
         try {
           const local = JSON.parse(localStorage.getItem('akj_admission_applications') || '[]');
           setAdmissions(
-            local.map((item, idx) => ({
-              id: item.id || idx + 1,
-              ref_id: item.ref_id || item.id,
-              first_name: item.first_name || item.firstName,
-              last_name: item.last_name || item.lastName,
-              email: item.email,
-              phone: item.phone,
-              date_of_birth: item.date_of_birth || item.dateOfBirth,
-              applied_class: item.applied_class || item.appliedClass,
-              address: item.address,
-              status: item.status || 'Pending',
-              notes: item.notes || '',
-              created_at: item.created_at || item.submittedAt || new Date().toISOString(),
-            }))
+            local.map((item, idx) =>
+              normalizeAdmissionRow({
+                ...item,
+                id: item.id || idx + 1,
+                ref_id: item.ref_id || item.id,
+                first_name: item.first_name || item.firstName,
+                last_name: item.last_name || item.lastName,
+                email: item.email,
+                phone: item.phone,
+                date_of_birth: item.date_of_birth || item.dateOfBirth,
+                applied_class: item.applied_class || item.appliedClass,
+                address: item.address,
+                status: item.status || 'Pending',
+                notes: item.notes || '',
+                created_at: item.created_at || item.submittedAt || new Date().toISOString(),
+              })
+            )
           );
         } catch {
           // ignore
@@ -309,7 +319,10 @@ export default function AdminDashboard() {
 
   const filteredAdmissions = useMemo(() => {
     return admissions.filter((item) => {
-      const studentName = `${item.first_name || item.firstName || ''} ${item.last_name || item.lastName || ''}`.trim();
+      const studentName =
+        item.student_full_name ||
+        `${item.first_name || item.firstName || ''} ${item.last_name && item.last_name !== '-' ? item.last_name : item.lastName || ''}`.trim();
+      const parentName = item.parent_name || '';
       const email = item.email || '';
       const phone = item.phone || '';
       const appliedClass = item.applied_class || item.appliedClass || '';
@@ -318,6 +331,7 @@ export default function AdminDashboard() {
 
       const matchesSearch =
         studentName.toLowerCase().includes(query) ||
+        parentName.toLowerCase().includes(query) ||
         email.toLowerCase().includes(query) ||
         phone.toLowerCase().includes(query) ||
         appliedClass.toLowerCase().includes(query) ||
@@ -430,30 +444,55 @@ export default function AdminDashboard() {
     if (!admissions.length) return;
     const headers = [
       'Reference ID',
-      'First Name',
-      'Last Name',
-      'Email',
-      'Phone',
+      'Student Full Name',
       'Date of Birth',
-      'Applied Class',
+      'Gender',
+      'Grade Applying For',
+      'Parent / Guardian Name',
+      'Relationship',
+      'Phone',
+      'Email',
       'Address',
+      'City',
+      'PIN Code',
+      'Previous School',
+      'Class Last Studied',
+      'Heard About AKJ',
+      'Message',
+      'Truth Consent',
+      'Media Consent',
       'Status',
       'Notes',
       'Submitted At',
     ];
-    const rows = filteredAdmissions.map((item) => [
-      `"${item.ref_id || item.id || ''}"`,
-      `"${(item.first_name || item.firstName || '').replace(/"/g, '""')}"`,
-      `"${(item.last_name || item.lastName || '').replace(/"/g, '""')}"`,
-      `"${(item.email || '').replace(/"/g, '""')}"`,
-      `"${(item.phone || '').replace(/"/g, '""')}"`,
-      `"${item.date_of_birth || item.dateOfBirth || ''}"`,
-      `"${(item.applied_class || item.appliedClass || '').replace(/"/g, '""')}"`,
-      `"${(item.address || '').replace(/"/g, '""')}"`,
-      `"${item.status || 'Pending'}"`,
-      `"${(item.notes || '').replace(/"/g, '""')}"`,
-      `"${item.created_at || item.submittedAt || ''}"`,
-    ]);
+    const rows = filteredAdmissions.map((item) => {
+      const studentFullName =
+        item.student_full_name ||
+        `${item.first_name || item.firstName || ''} ${item.last_name && item.last_name !== '-' ? item.last_name : item.lastName || ''}`.trim();
+      return [
+        `"${item.ref_id || item.id || ''}"`,
+        `"${studentFullName.replace(/"/g, '""')}"`,
+        `"${item.date_of_birth || item.dateOfBirth || ''}"`,
+        `"${(item.gender || '').replace(/"/g, '""')}"`,
+        `"${(item.applied_class || item.appliedClass || '').replace(/"/g, '""')}"`,
+        `"${(item.parent_name || '').replace(/"/g, '""')}"`,
+        `"${(item.relationship || '').replace(/"/g, '""')}"`,
+        `"${(item.phone || '').replace(/"/g, '""')}"`,
+        `"${(item.email || '').replace(/"/g, '""')}"`,
+        `"${(item.address || '').replace(/"/g, '""')}"`,
+        `"${(item.city || '').replace(/"/g, '""')}"`,
+        `"${(item.pin_code || '').replace(/"/g, '""')}"`,
+        `"${(item.previous_school || '').replace(/"/g, '""')}"`,
+        `"${(item.class_last_studied || '').replace(/"/g, '""')}"`,
+        `"${(item.hear_about || '').replace(/"/g, '""')}"`,
+        `"${(item.message || '').replace(/"/g, '""')}"`,
+        `"${item.truth_consent ? 'Yes' : 'No'}"`,
+        `"${item.media_consent ? 'Yes' : 'No'}"`,
+        `"${item.status || 'Pending'}"`,
+        `"${(item.notes || '').replace(/"/g, '""')}"`,
+        `"${item.created_at || item.submittedAt || ''}"`,
+      ];
+    });
 
     const csvContent =
       'data:text/csv;charset=utf-8,' +
@@ -1219,11 +1258,11 @@ export default function AdminDashboard() {
       const cls = String(item.applied_class || item.appliedClass || '').toLowerCase();
       if (cls.includes('ey') || cls.includes('pre-kg') || cls.includes('lkg') || cls.includes('ukg')) {
         stageCounts['Early Years'] += 1;
-      } else if (/grade\s*[1-5]\b/.test(cls)) {
+      } else if (/(?:grade|gr)\s*[1-5]\b/.test(cls)) {
         stageCounts.Primary += 1;
-      } else if (/grade\s*[6-8]\b/.test(cls)) {
+      } else if (/(?:grade|gr)\s*[6-8]\b/.test(cls)) {
         stageCounts['Lower Sec'] += 1;
-      } else if (/grade\s*(9|10)\b/.test(cls) || cls.includes('igcse')) {
+      } else if (/(?:grade|gr)\s*(9|10)\b/.test(cls) || cls.includes('igcse')) {
         stageCounts.IGCSE += 1;
       } else if (cls) {
         stageCounts.Primary += 1;
@@ -2374,7 +2413,10 @@ export default function AdminDashboard() {
                       <p className="logip-recent-empty">No admission applications yet.</p>
                     ) : (
                       admissions.slice(0, 3).map((item) => {
-                        const name = `${item.first_name || item.firstName || ''} ${item.last_name || item.lastName || ''}`.trim() || 'Applicant';
+                        const name =
+                          item.student_full_name ||
+                          `${item.first_name || item.firstName || ''} ${item.last_name && item.last_name !== '-' ? item.last_name : item.lastName || ''}`.trim() ||
+                          'Applicant';
                         const cls = item.applied_class || item.appliedClass || '—';
                         const status = item.status || 'Pending';
                         return (
@@ -3261,12 +3303,18 @@ export default function AdminDashboard() {
                       </div>
                     ) : (
                       filteredAdmissions.map((item) => {
-                        const studentName = `${item.first_name || item.firstName || ''} ${item.last_name || item.lastName || ''}`.trim() || 'Unnamed Applicant';
+                        const studentName =
+                          item.student_full_name ||
+                          `${item.first_name || item.firstName || ''} ${item.last_name && item.last_name !== '-' ? item.last_name : item.lastName || ''}`.trim() ||
+                          'Unnamed Applicant';
                         const refId = item.ref_id || item.id;
                         const appliedClass = item.applied_class || item.appliedClass || '—';
                         const dob = item.date_of_birth || item.dateOfBirth || '—';
                         const dateStr = formatAppDate(item.created_at || item.submittedAt);
                         const currentStatus = item.status || 'Pending';
+                        const parentLine = item.parent_name
+                          ? `${item.parent_name}${item.relationship ? ` (${item.relationship})` : ''}`
+                          : '';
 
                         return (
                           <div className="logip-table-row" key={item.id || refId}>
@@ -3279,7 +3327,10 @@ export default function AdminDashboard() {
                               </div>
                               <div className="logip-applicant-info">
                                 <span className="logip-item-title">{studentName}</span>
-                                <span className="logip-cell-ref">{refId}</span>
+                                <span className="logip-cell-ref">
+                                  {refId}
+                                  {item.gender ? ` · ${item.gender}` : ''}
+                                </span>
                               </div>
                             </div>
 
@@ -3288,6 +3339,11 @@ export default function AdminDashboard() {
                             </div>
 
                             <div className="logip-contact-line">
+                              {parentLine && (
+                                <span className="logip-contact-phone" style={{ fontWeight: 600 }}>
+                                  {parentLine}
+                                </span>
+                              )}
                               <a href={`mailto:${item.email}`} className="logip-contact-email" title={item.email}>
                                 {item.email}
                               </a>
@@ -3630,8 +3686,8 @@ export default function AdminDashboard() {
                   {selectedAdmission.ref_id || selectedAdmission.id}
                 </span>
                 <h3 className="logip-detail-modal-title">
-                  {selectedAdmission.first_name || selectedAdmission.firstName}{' '}
-                  {selectedAdmission.last_name || selectedAdmission.lastName}
+                  {selectedAdmission.student_full_name ||
+                    `${selectedAdmission.first_name || selectedAdmission.firstName || ''} ${selectedAdmission.last_name && selectedAdmission.last_name !== '-' ? selectedAdmission.last_name : selectedAdmission.lastName || ''}`.trim()}
                 </h3>
               </div>
               <button
@@ -3646,17 +3702,36 @@ export default function AdminDashboard() {
 
             <div className="logip-detail-grid">
               <div className="logip-detail-item">
-                <span className="logip-detail-label">Applying Grade / Class</span>
+                <span className="logip-detail-label">Grade Applying For</span>
                 <strong className="logip-detail-val">
                   {selectedAdmission.applied_class || selectedAdmission.appliedClass || '—'}
                 </strong>
               </div>
 
               <div className="logip-detail-item">
-                <span className="logip-detail-label">Date of Birth</span>
+                <span className="logip-detail-label">Date of Birth &amp; Gender</span>
                 <span className="logip-detail-val">
                   {selectedAdmission.date_of_birth || selectedAdmission.dateOfBirth || '—'}
+                  {selectedAdmission.gender ? ` · ${selectedAdmission.gender}` : ''}
                 </span>
+              </div>
+
+              <div className="logip-detail-item">
+                <span className="logip-detail-label">Parent / Guardian Name</span>
+                <span className="logip-detail-val">
+                  {selectedAdmission.parent_name || '—'}
+                  {selectedAdmission.relationship ? ` (${selectedAdmission.relationship})` : ''}
+                </span>
+              </div>
+
+              <div className="logip-detail-item">
+                <span className="logip-detail-label">Parent / Guardian Phone</span>
+                <a
+                  href={`tel:${selectedAdmission.phone}`}
+                  className="logip-detail-val text-link"
+                >
+                  {selectedAdmission.phone}
+                </a>
               </div>
 
               <div className="logip-detail-item">
@@ -3670,20 +3745,57 @@ export default function AdminDashboard() {
               </div>
 
               <div className="logip-detail-item">
-                <span className="logip-detail-label">Parent / Guardian Phone</span>
-                <a
-                  href={`tel:${selectedAdmission.phone}`}
-                  className="logip-detail-val text-link"
-                >
-                  {selectedAdmission.phone}
-                </a>
+                <span className="logip-detail-label">City &amp; PIN Code</span>
+                <span className="logip-detail-val">
+                  {[selectedAdmission.city, selectedAdmission.pin_code].filter(Boolean).join(' - ') || '—'}
+                </span>
               </div>
 
               <div className="logip-detail-item full-width">
                 <span className="logip-detail-label">Residential Address</span>
                 <p className="logip-detail-val logip-address-box">
-                  {selectedAdmission.address || 'No address provided'}
+                  {[
+                    selectedAdmission.address,
+                    selectedAdmission.city,
+                    selectedAdmission.pin_code,
+                  ]
+                    .filter(Boolean)
+                    .join(', ') || 'No address provided'}
                 </p>
+              </div>
+
+              <div className="logip-detail-item">
+                <span className="logip-detail-label">Previous School &amp; Class</span>
+                <span className="logip-detail-val">
+                  {selectedAdmission.previous_school || '—'}
+                  {selectedAdmission.class_last_studied
+                    ? ` (${selectedAdmission.class_last_studied})`
+                    : ''}
+                </span>
+              </div>
+
+              <div className="logip-detail-item">
+                <span className="logip-detail-label">How Did You Hear About AKJ?</span>
+                <span className="logip-detail-val">
+                  {selectedAdmission.hear_about || '—'}
+                </span>
+              </div>
+
+              {selectedAdmission.message && (
+                <div className="logip-detail-item full-width">
+                  <span className="logip-detail-label">Applicant Message</span>
+                  <p className="logip-detail-val logip-address-box">
+                    {selectedAdmission.message}
+                  </p>
+                </div>
+              )}
+
+              <div className="logip-detail-item">
+                <span className="logip-detail-label">Consent &amp; Media Permission</span>
+                <span className="logip-detail-val">
+                  Truth Consent: {selectedAdmission.truth_consent ? 'Yes' : 'No'} · Media Consent:{' '}
+                  {selectedAdmission.media_consent ? 'Yes' : 'No'}
+                </span>
               </div>
 
               <div className="logip-detail-item">
@@ -3693,7 +3805,7 @@ export default function AdminDashboard() {
                 </span>
               </div>
 
-              <div className="logip-detail-item">
+              <div className="logip-detail-item full-width">
                 <span className="logip-detail-label">Application Status</span>
                 <select
                   className="logip-pill-input"
@@ -3752,8 +3864,8 @@ export default function AdminDashboard() {
             <p className="logip-delete-message">
               Are you sure you want to delete the application for{' '}
               <strong>
-                {admissionToDelete.first_name || admissionToDelete.firstName}{' '}
-                {admissionToDelete.last_name || admissionToDelete.lastName}
+                {admissionToDelete.student_full_name ||
+                  `${admissionToDelete.first_name || admissionToDelete.firstName || ''} ${admissionToDelete.last_name && admissionToDelete.last_name !== '-' ? admissionToDelete.last_name : admissionToDelete.lastName || ''}`.trim()}
               </strong>{' '}
               (Ref: {admissionToDelete.ref_id || admissionToDelete.id})? This action cannot be undone.
             </p>

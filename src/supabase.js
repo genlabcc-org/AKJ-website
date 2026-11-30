@@ -96,3 +96,129 @@ export function getVideoEmbedInfo(rawUrl) {
     thumb: null,
   };
 }
+
+/**
+ * Packs the new Admission Enquiry (Academic Year 2026–27) form fields into the
+ * legacy 9-column `public.admissions` schema (`ref_id`, `first_name`, `last_name`,
+ * `email`, `phone`, `date_of_birth`, `applied_class`, `address`, `status`) so
+ * that every single field is preserved and cleanly unpacked even if the SQL
+ * `ALTER TABLE public.admissions ADD COLUMN ...` statements have not been run yet.
+ */
+export function packLegacyAdmissionPayload(extendedRecord) {
+  return {
+    ref_id: extendedRecord.ref_id,
+    first_name: extendedRecord.first_name,
+    last_name: extendedRecord.last_name,
+    email: extendedRecord.email,
+    phone: extendedRecord.phone,
+    date_of_birth: extendedRecord.date_of_birth,
+    applied_class: extendedRecord.applied_class,
+    address: JSON.stringify({
+      __akj_admission_v2: true,
+      student_full_name: extendedRecord.student_full_name,
+      gender: extendedRecord.gender,
+      parent_name: extendedRecord.parent_name,
+      relationship: extendedRecord.relationship,
+      address: extendedRecord.address,
+      city: extendedRecord.city,
+      pin_code: extendedRecord.pin_code,
+      previous_school: extendedRecord.previous_school,
+      class_last_studied: extendedRecord.class_last_studied,
+      hear_about: extendedRecord.hear_about,
+      message: extendedRecord.message,
+      truth_consent: extendedRecord.truth_consent,
+      media_consent: extendedRecord.media_consent,
+    }),
+    status: extendedRecord.status || 'Pending',
+  };
+}
+
+/**
+ * Normalizes an admission row fetched from Supabase, unpacking any new form fields
+ * whether they are stored in dedicated columns or packed in `address`.
+ */
+export function normalizeAdmissionRow(row) {
+  if (!row || typeof row !== 'object') return row;
+
+  let unpacked = {};
+  let cleanAddress = row.address || '';
+
+  if (typeof row.address === 'string' && row.address.startsWith('{"__akj_admission_v2":true')) {
+    try {
+      const parsed = JSON.parse(row.address);
+      unpacked = parsed;
+      cleanAddress = parsed.address || '';
+    } catch {
+      // keep raw
+    }
+  } else if (typeof row.address === 'string' && row.address.includes(' | Gender: ')) {
+    // Parse pipe-separated legacy fallback format if any row was saved that way
+    const parts = row.address.split(' | ');
+    const addrHead = parts[0] || '';
+    const cityMatch = addrHead.match(/^(.*),\s*([^-]+)\s*-\s*(.+)$/);
+    if (cityMatch) {
+      cleanAddress = cityMatch[1].trim();
+      unpacked.city = cityMatch[2].trim();
+      unpacked.pin_code = cityMatch[3].trim();
+    } else {
+      cleanAddress = addrHead;
+    }
+    parts.slice(1).forEach((segment) => {
+      if (segment.startsWith('Gender: ')) {
+        unpacked.gender = segment.replace('Gender: ', '').trim();
+      } else if (segment.startsWith('Parent: ')) {
+        const pMatch = segment.replace('Parent: ', '').match(/^(.*)\s*\((.*)\)$/);
+        if (pMatch) {
+          unpacked.parent_name = pMatch[1].trim();
+          unpacked.relationship = pMatch[2].trim();
+        } else {
+          unpacked.parent_name = segment.replace('Parent: ', '').trim();
+        }
+      } else if (segment.startsWith('Prev School: ')) {
+        const sMatch = segment.replace('Prev School: ', '').match(/^(.*?)(?:\s*\((.*)\))?$/);
+        if (sMatch) {
+          unpacked.previous_school = sMatch[1].trim();
+          if (sMatch[2]) unpacked.class_last_studied = sMatch[2].trim();
+        }
+      } else if (segment.startsWith('Source: ')) {
+        unpacked.hear_about = segment.replace('Source: ', '').trim();
+      } else if (segment.startsWith('Msg: ')) {
+        unpacked.message = segment.replace('Msg: ', '').trim();
+      } else if (segment.startsWith('Media Consent: ')) {
+        unpacked.media_consent = segment.replace('Media Consent: ', '').trim().toLowerCase() === 'yes';
+      }
+    });
+  }
+
+  const fallbackName = [
+    row.first_name || row.firstName || '',
+    row.last_name && row.last_name !== '-' ? row.last_name : row.lastName || '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+
+  return {
+    ...row,
+    student_full_name:
+      row.student_full_name ||
+      row.studentFullName ||
+      unpacked.student_full_name ||
+      fallbackName,
+    gender: row.gender || unpacked.gender || '',
+    applied_class: row.applied_class || row.appliedClass || '',
+    date_of_birth: row.date_of_birth || row.dateOfBirth || '',
+    parent_name: row.parent_name || row.parentName || unpacked.parent_name || '',
+    relationship: row.relationship || unpacked.relationship || '',
+    address: cleanAddress,
+    city: row.city || unpacked.city || '',
+    pin_code: row.pin_code || row.pinCode || unpacked.pin_code || '',
+    previous_school: row.previous_school || row.previousSchool || unpacked.previous_school || '',
+    class_last_studied:
+      row.class_last_studied || row.classLastStudied || unpacked.class_last_studied || '',
+    hear_about: row.hear_about || row.hearAbout || unpacked.hear_about || '',
+    message: row.message || unpacked.message || '',
+    truth_consent: row.truth_consent ?? unpacked.truth_consent ?? true,
+    media_consent: row.media_consent ?? unpacked.media_consent ?? false,
+  };
+}
