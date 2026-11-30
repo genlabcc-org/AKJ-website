@@ -669,7 +669,7 @@ export default function Navbar() {
             className="site-mobile-admission-cta"
             onClick={() => setMobileMenuOpen(false)}
           >
-            Admissions
+            Apply Now
           </Link>
 
           {/* Mobile Quick Contact Links */}

@@ -4,10 +4,10 @@ import './Preloader.css';
 
 export default function Preloader({ onComplete, onRevealStart }) {
   const rootRef = useRef(null);
-  const primaryLayerRef = useRef(null);
-  const accentLayerRef = useRef(null);
-  const centerRef = useRef(null);
-  const progressFillRef = useRef(null);
+  const logoRef = useRef(null);
+  const titleRef = useRef(null);
+  const lineTrackRef = useRef(null);
+  const lineFillRef = useRef(null);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -30,59 +30,62 @@ export default function Preloader({ onComplete, onRevealStart }) {
       });
 
       tl.fromTo(
-        centerRef.current,
-        { opacity: 0, scale: 0.96, y: 14 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.85, ease: 'power3.out', force3D: true }
+        logoRef.current,
+        { opacity: 0, y: 12, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: 'power3.out', force3D: true }
       )
         .fromTo(
-          progressFillRef.current,
+          titleRef.current,
+          { opacity: 0, yPercent: 100 },
+          { opacity: 1, yPercent: 0, duration: 0.75, ease: 'power3.out', force3D: true },
+          '-=0.55'
+        )
+        .fromTo(
+          lineTrackRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.5, ease: 'power2.out' },
+          '-=0.45'
+        )
+        .fromTo(
+          lineFillRef.current,
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 2.35,
-            ease: 'sine.inOut',
+            duration: 1.95,
+            ease: 'power2.inOut',
             force3D: true,
           },
-          '-=0.3'
+          '-=0.35'
         )
-        .set(rootRef.current, { pointerEvents: 'none' }, '+=0.18')
-        .addLabel('curtainUp')
+        .set(rootRef.current, { pointerEvents: 'none' }, '+=0.15')
+        .addLabel('reveal')
         .to(
-          primaryLayerRef.current,
-          {
-            yPercent: -100,
-            duration: 1.25,
-            ease: 'power3.inOut',
-            force3D: true,
-          },
-          'curtainUp'
-        )
-        .to(
-          centerRef.current,
+          [logoRef.current, titleRef.current, lineTrackRef.current],
           {
             opacity: 0,
+            y: -14,
             duration: 0.45,
-            ease: 'power2.out',
+            ease: 'power2.inOut',
             force3D: true,
           },
-          'curtainUp'
-        )
-        .to(
-          accentLayerRef.current,
-          {
-            yPercent: -100,
-            duration: 1.25,
-            ease: 'power3.inOut',
-            force3D: true,
-          },
-          'curtainUp+=0.3'
+          'reveal'
         )
         .call(
           () => {
             onRevealStart?.();
           },
           null,
-          'curtainUp+=0.85'
+          'reveal+=0.35'
+        )
+        .to(
+          rootRef.current,
+          {
+            yPercent: -100,
+            duration: 0.95,
+            ease: 'expo.inOut',
+            force3D: true,
+          },
+          'reveal+=0.1'
         );
     }, rootRef);
 
@@ -96,23 +99,22 @@ export default function Preloader({ onComplete, onRevealStart }) {
       role="status"
       aria-label="Loading AKJ International School"
     >
-      {/* Second trailing blue curtain */}
-      <div ref={accentLayerRef} className="akj-preloader-layer akj-preloader-accent" aria-hidden="true" />
+      <div className="akj-preloader-inner">
+        <img
+          ref={logoRef}
+          src="/images/akj-logo.svg"
+          alt="AKJ International School"
+          className="akj-preloader-logo"
+        />
 
-      {/* Primary white curtain with centered logo, title, and progress bar */}
-      <div ref={primaryLayerRef} className="akj-preloader-layer akj-preloader-primary">
-        <div className="akj-preloader-center-wrap">
-          <div ref={centerRef} className="akj-preloader-center">
-            <img
-              src="/images/AKJ LOGO End 1.png"
-              alt="AKJ International School"
-              className="akj-preloader-logo"
-            />
-            <span className="akj-preloader-title">AKJ International School</span>
-            <div className="akj-preloader-progress-track" aria-hidden="true">
-              <div ref={progressFillRef} className="akj-preloader-progress-fill" />
-            </div>
-          </div>
+        <div className="akj-preloader-title-mask">
+          <span ref={titleRef} className="akj-preloader-title">
+            AKJ International School
+          </span>
+        </div>
+
+        <div ref={lineTrackRef} className="akj-preloader-line-track" aria-hidden="true">
+          <div ref={lineFillRef} className="akj-preloader-line-fill" />
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 /* ==========================================================================
-   AKJ INTERNATIONAL SCHOOL — SMOOTH DUAL-CURTAIN COUNTER PRELOADER
+   AKJ INTERNATIONAL SCHOOL — MINIMAL BLUE PRELOADER
+   Single brand-blue surface with clean hairline progress indicator
    ========================================================================== */
 
 .akj-preloader {
@@ -8,91 +9,65 @@
   width: 100%;
   height: 100%;
   z-index: 99999;
-  overflow: hidden;
-}
-
-.akj-preloader-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-}
-
-.akj-preloader-accent {
   background-color: #1E459F;
-  z-index: 1;
-}
-
-.akj-preloader-primary {
-  background-color: #ffffff;
-  z-index: 2;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: clamp(24px, 3vw, 40px);
-}
-
-.akj-preloader-center-wrap {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(24px, 3vw, 40px);
-  pointer-events: none;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  will-change: transform;
 }
 
-.akj-preloader-center {
+.akj-preloader-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   gap: 14px;
+}
+
+.akj-preloader-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  display: block;
   opacity: 0;
   will-change: transform, opacity;
 }
 
-.akj-preloader-logo {
-  width: auto;
-  max-width: 240px;
-  height: clamp(60px, 7vw, 88px);
-  object-fit: contain;
-  display: block;
+.akj-preloader-title-mask {
+  overflow: hidden;
+  padding: 2px 0;
 }
 
 .akj-preloader-title {
+  display: block;
   font-family: var(--font-family);
-  font-size: clamp(14px, 1.4vw, 18px);
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #1E459F;
-  white-space: nowrap;
+  color: #ffffff;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
-.akj-preloader-progress-track {
-  width: clamp(180px, 24vw, 260px);
-  height: 3px;
-  margin-top: 6px;
-  background-color: rgba(30, 69, 159, 0.14);
-  border-radius: 999px;
+.akj-preloader-line-track {
+  width: clamp(140px, 18vw, 200px);
+  height: 1px;
+  margin-top: 4px;
+  background-color: rgba(255, 255, 255, 0.22);
   overflow: hidden;
+  opacity: 0;
 }
 
-.akj-preloader-progress-fill {
+.akj-preloader-line-fill {
   width: 100%;
   height: 100%;
-  background-color: #1E459F;
-  border-radius: 999px;
+  background-color: #ffffff;
   transform: scaleX(0);
   transform-origin: left center;
   will-change: transform;
-}
-
-@media (max-width: 640px) {
-  .akj-preloader-title {
-    white-space: normal;
-  }
 }

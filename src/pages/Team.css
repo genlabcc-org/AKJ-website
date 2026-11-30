@@ -336,11 +336,6 @@
   object-fit: cover;
   object-position: center 22%;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.bbb-team-card:hover .bbb-team-photo {
-  transform: scale(1.03);
 }
 
 .bbb-team-photo-placeholder {
@@ -401,8 +396,330 @@
   margin: 0;
 }
 
+.bbb-team-card-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.bbb-team-card-link:hover .bbb-team-card-name {
+  color: #1E459F;
+}
+
+.bbb-team-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  color: #1E459F;
+  letter-spacing: 0.02em;
+}
+
 /* --------------------------------------------------------------------------
-   5. BOTTOM CALLOUT / PILL BUTTON
+   5. TEAM MEMBER DETAIL PAGE (/team/:slug)
+   -------------------------------------------------------------------------- */
+.bbb-team-detail-backbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 0 24px;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+.bbb-team-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: none;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.bbb-team-back-link:hover {
+  color: #1E459F;
+  transform: translateX(-3px);
+}
+
+.bbb-team-detail-centre {
+  font-family: var(--font-family);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #777777;
+}
+
+.bbb-team-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(280px, 440px) 1fr;
+  gap: 64px;
+  padding: 48px 0 72px;
+  align-items: start;
+}
+
+.bbb-team-detail-media-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bbb-team-detail-photo-frame {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #efefef;
+}
+
+.bbb-team-detail-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.bbb-team-detail-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3f5f9;
+}
+
+.bbb-team-detail-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background-color: #1E459F;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.bbb-team-detail-quickmeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  background-color: #fafafa;
+  border-left: 3px solid #1E459F;
+  border-radius: 0 4px 4px 0;
+}
+
+.bbb-team-detail-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bbb-team-detail-meta-label {
+  font-family: var(--font-family);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #777777;
+}
+
+.bbb-team-detail-meta-val {
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: #111111;
+}
+
+.bbb-team-detail-content-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.bbb-team-detail-kicker {
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1E459F;
+  margin-bottom: 10px;
+}
+
+.bbb-team-detail-name {
+  font-family: var(--font-family);
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #000000;
+  margin: 0 0 8px;
+}
+
+.bbb-team-detail-role {
+  font-family: var(--font-family-light);
+  font-size: 19px;
+  line-height: 1.4;
+  color: #555555;
+  margin: 0 0 28px;
+}
+
+.bbb-team-detail-quote {
+  margin: 0 0 28px;
+  padding: 18px 24px;
+  background-color: #f3f5f9;
+  border-left: 3px solid #1E459F;
+  font-family: var(--font-family-light);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #111111;
+}
+
+.bbb-team-detail-bio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.bbb-team-detail-paragraph {
+  font-family: var(--font-family-light);
+  font-size: 17px;
+  line-height: 1.68;
+  color: #222222;
+  margin: 0;
+}
+
+.bbb-team-detail-focus-box {
+  width: 100%;
+  padding: 24px 26px;
+  background-color: #fafafa;
+  border-top: 1px solid #e6e6e6;
+  border-bottom: 1px solid #e6e6e6;
+  margin-bottom: 32px;
+}
+
+.bbb-team-detail-subheading {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000000;
+  margin: 0 0 16px;
+}
+
+.bbb-team-detail-focus-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+
+.bbb-team-detail-focus-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 1.45;
+  color: #222222;
+}
+
+.bbb-team-detail-focus-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #1E459F;
+  flex-shrink: 0;
+}
+
+.bbb-team-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.bbb-team-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 24px;
+  border-radius: 9999px;
+  border: 1px solid #000000;
+  color: #000000;
+  background-color: transparent;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.bbb-team-secondary-btn:hover {
+  background-color: #1E459F;
+  border-color: #1E459F;
+  color: #ffffff;
+}
+
+.bbb-team-related-section {
+  border-top: 1px solid #e6e6e6;
+  padding: 56px 0 20px;
+}
+
+.bbb-team-related-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.bbb-team-related-heading {
+  font-family: var(--font-family);
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.2;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: #000000;
+  margin: 8px 0 0;
+}
+
+.bbb-team-viewall-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: #1E459F;
+  text-decoration: none;
+}
+
+.bbb-team-viewall-link:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   6. BOTTOM CALLOUT / PILL BUTTON
    -------------------------------------------------------------------------- */
 .bbb-team-footer-callout {
   border-top: 1px solid #e6e6e6;
@@ -466,13 +783,19 @@
     gap: 24px;
     padding: 36px 0 54px;
   }
-  .mbb-team-group-row {
+  .bbb-team-group-row {
     grid-template-columns: 1fr;
     gap: 28px;
   }
 
   .bbb-team-group-left {
     position: static;
+  }
+
+  .bbb-team-detail-hero {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 32px 0 56px;
   }
 }
 
@@ -499,6 +822,10 @@
   }
 
   .bbb-team-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bbb-team-detail-focus-list {
     grid-template-columns: 1fr;
   }
 }
