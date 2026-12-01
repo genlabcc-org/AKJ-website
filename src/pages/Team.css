@@ -313,6 +313,16 @@
   gap: 24px;
 }
 
+/* Featured Leadership Cards: larger 2-column portrait scale compared to other groups */
+#leadership .bbb-team-cards-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+#leadership .bbb-team-photo-wrap {
+  aspect-ratio: 4 / 3;
+}
+
 .bbb-team-card {
   display: flex;
   flex-direction: column;
@@ -375,6 +385,7 @@
 .bbb-team-card-body {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 6px;
   padding: 18px 20px 20px;
 }
@@ -396,6 +407,23 @@
   margin: 0;
 }
 
+.bbb-team-card-qual {
+  color: #777777;
+  font-size: 12.5px;
+}
+
+.bbb-team-card-quote {
+  font-family: var(--font-family-light);
+  font-size: 13px;
+  line-height: 19px;
+  color: #444444;
+  margin: 4px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .bbb-team-card-link {
   text-decoration: none;
   color: inherit;
@@ -409,7 +437,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: 8px;
   font-family: var(--font-family);
   font-size: 12px;
   font-weight: 600;
@@ -575,6 +604,11 @@
   line-height: 1.4;
   color: #555555;
   margin: 0 0 28px;
+}
+
+.bbb-team-detail-qual {
+  font-size: 16px;
+  color: #777777;
 }
 
 .bbb-team-detail-quote {
@@ -821,7 +855,8 @@
     line-height: 26px;
   }
 
-  .bbb-team-cards-grid {
+  .bbb-team-cards-grid,
+  #leadership .bbb-team-cards-grid {
     grid-template-columns: 1fr;
   }
 
