@@ -94,6 +94,7 @@
   text-indent: 0px;
 }
 
+.agency-intro-body strong,
 .agency-intro-point strong {
   font-family: var(--font-family);
   font-weight: 400;
@@ -117,10 +118,18 @@
   transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
+.agency-intro-btn svg {
+  transition: transform 0.2s ease;
+}
+
 .agency-intro-btn:hover {
   background-color: var(--color-accent-orange);
   color: #ffffff;
   transform: translateY(-1px);
+}
+
+.agency-intro-btn:hover svg {
+  transform: rotate(-45deg);
 }
 
 /* Dual / Full-Width Banner Images after A Unique Consultancy */

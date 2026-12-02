@@ -230,6 +230,15 @@
   transition: gap 0.2s ease;
 }
 
+.blog-link-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.blog-link:hover .blog-link-arrow {
+  transform: translateX(3px);
+}
+
 .blog-card:hover .blog-link {
   gap: 10px;
 }

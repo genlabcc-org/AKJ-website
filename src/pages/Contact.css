@@ -358,9 +358,17 @@
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+.bbb-directions-btn svg {
+  transition: transform 0.2s ease;
+}
+
 .bbb-directions-btn:hover {
   background-color: #1E459F;
   color: #ffffff;
+}
+
+.bbb-directions-btn:hover svg {
+  transform: translate(2px, -2px);
 }
 
 .bbb-campus-map-box {

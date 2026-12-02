@@ -201,7 +201,7 @@
 }
 
 .akj-footer-brand-desc {
-  margin: 0;
+  margin: 16px 0 0;
   font-family: var(--font-family);
   font-size: 13.5px;
   line-height: 1.6;
@@ -331,7 +331,7 @@
   align-items: center;
   justify-content: center;
   align-self: flex-start;
-  background-color: #1E459F;
+  background-color: #eb0909;
   color: #ffffff !important;
   font-family: var(--font-family);
   font-size: 13px;
@@ -340,7 +340,7 @@
   text-transform: uppercase;
   padding: 10px 22px;
   border-radius: 4px;
-  border: 1px solid #1E459F;
+  border: 1px solid #eb0909;
   text-decoration: none;
   white-space: nowrap;
   box-shadow: none;

@@ -70,7 +70,7 @@ export default function CaseStudies() {
           <h2 className="case-studies-heading">Life at AKJ</h2>
         </div>
         <p className="case-studies-lead">
-          Clubs every Friday, events all year, and a school that feels like family, Children learn to lead, perform, create and work together beyond the classroom
+          Clubs every Friday, events all year, and a school that feels like family, Children learn to lead, perform, create and work together beyond the classroom.
         </p>
       </div>
 
@@ -133,7 +133,7 @@ export default function CaseStudies() {
           </div>
 
           <div className="case-study-card">
-            <span className="case-study-tag">CHLIDREN LEARNS TO LEAD</span>
+            <span className="case-study-tag">CHILDREN LEARNS TO LEAD</span>
             <h4 className="case-study-title">Building Tomorrow’s Voices Today</h4>
             <p className="case-study-desc">
               At AKJ International School, students take initiative, make responsible choices, and grow into confident, compassionate leaders.

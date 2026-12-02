@@ -210,7 +210,7 @@ export default function Services() {
               <p>
                 Targeted preparation for Oxford, Cambridge, and Ivy League applications including admissions test drills (TSA, UCAT, LNAT), academic portfolio compilation, and collegiate interview simulations.
               </p>
-              <Link to="/contact" className="blog-link">Learn More →</Link>
+              <Link to="/contact" className="blog-link">Learn More <span className="blog-link-arrow" aria-hidden="true">&rarr;</span></Link>
             </div>
 
             <div className="service-box-mini">
@@ -218,7 +218,7 @@ export default function Services() {
               <p>
                 One-on-one diagnostic tutoring for SAT, ACT, IELTS, TOEFL, ISEB Common Pre-Test, and UKiset exams led by experienced subject tutors with score-improvement guarantees.
               </p>
-              <Link to="/contact" className="blog-link">Learn More →</Link>
+              <Link to="/contact" className="blog-link">Learn More <span className="blog-link-arrow" aria-hidden="true">&rarr;</span></Link>
             </div>
 
             <div className="service-box-mini">
@@ -226,7 +226,7 @@ export default function Services() {
               <p>
                 Strategic targeting of merit scholarships, fee bursaries, and institutional endowments to significantly lower private tuition costs for outstanding candidates.
               </p>
-              <Link to="/contact" className="blog-link">Learn More →</Link>
+              <Link to="/contact" className="blog-link">Learn More <span className="blog-link-arrow" aria-hidden="true">&rarr;</span></Link>
             </div>
 
             <div className="service-box-mini">
@@ -234,7 +234,7 @@ export default function Services() {
               <p>
                 Complete logistical peace of mind for international families: visa handling, accredited guardianship matching, and campus host accommodation arrangement.
               </p>
-              <Link to="/contact" className="blog-link">Learn More →</Link>
+              <Link to="/contact" className="blog-link">Learn More <span className="blog-link-arrow" aria-hidden="true">&rarr;</span></Link>
             </div>
           </div>
         </div>

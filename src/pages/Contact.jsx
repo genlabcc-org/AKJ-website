@@ -248,15 +248,16 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className="bbb-campus-link"
                 >
-                  Tirunelveli Highway, opposite Iyangar Bakery,<br />
-                  Kumaracoil, Tamil Nadu 629175
+                  Kumaracoil Junction,<br />
+                  Thuckalay, Kanyakumari Dist,<br />
+                  Tamil Nadu, India.
                 </a>
               </div>
 
               <div className="bbb-campus-item">
                 <span className="bbb-campus-label">PHONE</span>
                 <a href="tel:+918072590214" className="bbb-campus-link">
-                  +91 8072590214
+                  +91 80725 90214
                 </a>
               </div>
 

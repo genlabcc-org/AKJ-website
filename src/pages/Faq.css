@@ -150,6 +150,14 @@
   transform: translateY(-1px);
 }
 
+.bbb-faq-pill-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.bbb-faq-pill-btn:hover svg {
+  transform: rotate(-45deg);
+}
+
 /* ANGLED EMBLEM LOCKUP (Matches E3 International Agency Network graphic) */
 .bbb-faq-emblem-lockup {
   display: flex;

@@ -133,6 +133,14 @@
   transform: translateY(-1px);
 }
 
+.bbb-about-pill-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.bbb-about-pill-btn:hover svg {
+  transform: rotate(-45deg);
+}
+
 /* 4-COLUMN STAGES SHOWCASE ("OUR CUSTOMERS / THEY TRUST US") */
 .bbb-about-stages-section {
   border-top: 1px solid #e6e6e6;

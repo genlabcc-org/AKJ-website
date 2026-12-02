@@ -804,6 +804,14 @@
   transform: translateY(-1px);
 }
 
+.bbb-team-pill-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.bbb-team-pill-btn:hover svg {
+  transform: rotate(-45deg);
+}
+
 /* --------------------------------------------------------------------------
    6. RESPONSIVE BREAKPOINTS
    -------------------------------------------------------------------------- */

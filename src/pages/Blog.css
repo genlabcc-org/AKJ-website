@@ -160,6 +160,11 @@
   width: 12px;
   height: 12px;
   flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.bbb-learn-more-btn:hover .bbb-learn-arrow {
+  transform: rotate(-45deg);
 }
 
 /* RIGHT THUMBNAIL CARD */
