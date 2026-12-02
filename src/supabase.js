@@ -99,14 +99,13 @@ export function getVideoEmbedInfo(rawUrl) {
 
 /**
  * Packs the new Admission Enquiry (Academic Year 2026–27) form fields into the
- * legacy 9-column `public.admissions` schema (`ref_id`, `first_name`, `last_name`,
+ * legacy 8-column `public.admissions` schema (`first_name`, `last_name`,
  * `email`, `phone`, `date_of_birth`, `applied_class`, `address`, `status`) so
  * that every single field is preserved and cleanly unpacked even if the SQL
  * `ALTER TABLE public.admissions ADD COLUMN ...` statements have not been run yet.
  */
 export function packLegacyAdmissionPayload(extendedRecord) {
   return {
-    ref_id: extendedRecord.ref_id,
     first_name: extendedRecord.first_name,
     last_name: extendedRecord.last_name,
     email: extendedRecord.email,

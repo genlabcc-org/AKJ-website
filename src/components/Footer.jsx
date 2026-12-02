@@ -215,7 +215,7 @@ export default function Footer() {
                       <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                     </svg>
                   </a>
-                  <a
+                  <a 
                     href="https://www.youtube.com/c/Bb-bNet/videos"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -232,13 +232,7 @@ export default function Footer() {
 
             {/* FULL-WIDTH BOTTOM SUB-FOOTER BAR */}
             <div className="akj-footer-bottom-bar">
-              <div className="akj-footer-copyright">
-                © 2026 AKJ International School. All rights reserved.
-              </div>
-              <div className="akj-footer-legal-links">
-                <Link to="/about" className="akj-footer-legal-link">Privacy Policy</Link>
-                <Link to="/about" className="akj-footer-legal-link">Terms &amp; Conditions</Link>
-              </div>
+               
             </div>
           </div>
         </div>

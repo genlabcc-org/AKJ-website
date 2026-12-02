@@ -1,0 +1,5 @@
+[functions.r2-upload]
+verify_jwt = false
+
+[functions.send-admission-email]
+verify_jwt = false

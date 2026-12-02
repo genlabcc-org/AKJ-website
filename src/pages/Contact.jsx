@@ -15,17 +15,14 @@ export default function Contact() {
 
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [contactRef, setContactRef] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     const now = new Date();
-    const refId = `AKJ-CON-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const contactPayload = {
-      ref_id: refId,
       name: formData.name.trim(),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
@@ -48,7 +45,7 @@ export default function Contact() {
     try {
       const existing = JSON.parse(localStorage.getItem('akj_contact_messages') || '[]');
       existing.unshift({
-        id: refId,
+        id: now.getTime(),
         ...contactPayload,
         society: formData.society,
         submittedAt: now.toISOString(),
@@ -61,7 +58,6 @@ export default function Contact() {
 
     setTimeout(() => {
       setIsSubmitting(false);
-      setContactRef(refId);
       setSubmitted(true);
       setFormData({
         name: '',
@@ -93,7 +89,7 @@ export default function Contact() {
           {submitted ? (
             <div className="bbb-form-success">
               <span className="bbb-success-badge">
-                ✓ MESSAGE SENT{contactRef ? ` · REF: ${contactRef}` : ''}
+                ✓ MESSAGE SENT
               </span>
               <h2 className="bbb-success-heading">Thank You for Writing to Us</h2>
               <p className="bbb-success-text">
