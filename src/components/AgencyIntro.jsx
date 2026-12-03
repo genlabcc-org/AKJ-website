@@ -184,7 +184,7 @@ export default function AgencyIntro() {
 
       {/* 3 PILLARS / LEARNER QUALITIES */}
       <div className="agency-pillars-grid">
-        {/* Card 1: CONFIDENT */}
+        {/* Card 1: Confident */}
         <div className="agency-pillar-card">
           <div className="agency-pillar-img-wrap">
             <img
@@ -194,13 +194,13 @@ export default function AgencyIntro() {
               loading="lazy"
             />
           </div>
-          <h3 className="agency-pillar-title">CONFIDENT</h3>
+          <h3 className="agency-pillar-title">Confident</h3>
           <p className="agency-pillar-desc">
             Students develop the self-assurance to speak up, share ideas, and tackle new challenges without fear of making mistakes.
           </p>
         </div>
 
-        {/* Card 2: REFLECTIVE */}
+        {/* Card 2: Reflective */}
         <div className="agency-pillar-card">
           <div className="agency-pillar-img-wrap">
             <img
@@ -210,13 +210,13 @@ export default function AgencyIntro() {
               loading="lazy"
             />
           </div>
-          <h3 className="agency-pillar-title">REFLECTIVE</h3>
+          <h3 className="agency-pillar-title">Reflective</h3>
           <p className="agency-pillar-desc">
             Learners actively evaluate their own thinking, understand how they learn best, and turn everyday feedback into continuous growth.
           </p>
         </div>
 
-        {/* Card 3: INNOVATIVE */}
+        {/* Card 3: Innovative */}
         <div className="agency-pillar-card">
           <div className="agency-pillar-img-wrap">
             <img
@@ -226,7 +226,7 @@ export default function AgencyIntro() {
               loading="lazy"
             />
           </div>
-          <h3 className="agency-pillar-title">INNOVATIVE</h3>
+          <h3 className="agency-pillar-title">Innovative</h3>
           <p className="agency-pillar-desc">
             Children are encouraged to ask questions, think outside the box, and apply what they know to solve real-world problems creatively.
           </p>
