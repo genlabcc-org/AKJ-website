@@ -76,8 +76,8 @@ export default function Contact() {
       <PageHero
         title={
           <>
-            <span className="site-hero-mainline">Cambridge Journey.</span>
-            <span className="site-hero-subline">Building Minds Beyond Borders.</span>
+            <span className="site-hero-mainline">Building Bridges,</span>
+            <span className="site-hero-subline">One Conversation at a Time.</span>
           </>
         }
         subtitle="A Cambridge School in Thuckalay . EY1 to Grade 10"
