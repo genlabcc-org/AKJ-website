@@ -194,7 +194,6 @@ export default function AdminDashboard() {
               normalizeAdmissionRow({
                 ...item,
                 id: item.id || idx + 1,
-                ref_id: item.ref_id || item.id,
                 first_name: item.first_name || item.firstName,
                 last_name: item.last_name || item.lastName,
                 email: item.email,
@@ -226,7 +225,6 @@ export default function AdminDashboard() {
           setContacts(
             localContacts.map((item, idx) => ({
               id: item.id || idx + 1,
-              ref_id: item.ref_id || item.id,
               name: item.name,
               email: item.email,
               phone: item.phone,
@@ -332,7 +330,6 @@ export default function AdminDashboard() {
       const email = item.email || '';
       const phone = item.phone || '';
       const appliedClass = item.applied_class || item.appliedClass || '';
-      const refId = item.ref_id || item.id || '';
       const query = searchQuery.toLowerCase();
 
       const matchesSearch =
@@ -340,8 +337,7 @@ export default function AdminDashboard() {
         parentName.toLowerCase().includes(query) ||
         email.toLowerCase().includes(query) ||
         phone.toLowerCase().includes(query) ||
-        appliedClass.toLowerCase().includes(query) ||
-        String(refId).toLowerCase().includes(query);
+        appliedClass.toLowerCase().includes(query);
 
       const itemStatus = item.status || 'Pending';
       const matchesStatus = statusFilter === 'All Status' || itemStatus === statusFilter;
@@ -377,7 +373,7 @@ export default function AdminDashboard() {
     try {
       const existing = JSON.parse(localStorage.getItem('akj_admission_applications') || '[]');
       const updated = existing.map((a) =>
-        a.id === item.id || a.ref_id === item.ref_id ? { ...a, status: nextStatus } : a
+        a.id === item.id ? { ...a, status: nextStatus } : a
       );
       localStorage.setItem('akj_admission_applications', JSON.stringify(updated));
     } catch {
@@ -409,7 +405,7 @@ export default function AdminDashboard() {
     try {
       const existing = JSON.parse(localStorage.getItem('akj_admission_applications') || '[]');
       const updatedList = existing.map((a) =>
-        a.id === selectedAdmission.id || a.ref_id === selectedAdmission.ref_id
+        a.id === selectedAdmission.id
           ? { ...a, status: modalStatus, notes: modalNotes }
           : a
       );
@@ -435,7 +431,7 @@ export default function AdminDashboard() {
     try {
       const existing = JSON.parse(localStorage.getItem('akj_admission_applications') || '[]');
       const updated = existing.filter(
-        (a) => a.id !== admissionToDelete.id && a.ref_id !== admissionToDelete.ref_id
+        (a) => a.id !== admissionToDelete.id
       );
       localStorage.setItem('akj_admission_applications', JSON.stringify(updated));
     } catch {
@@ -449,7 +445,6 @@ export default function AdminDashboard() {
   const handleExportAdmissionsCSV = () => {
     if (!admissions.length) return;
     const headers = [
-      'Reference ID',
       'Student Full Name',
       'Date of Birth',
       'Gender',
@@ -476,7 +471,6 @@ export default function AdminDashboard() {
         item.student_full_name ||
         `${item.first_name || item.firstName || ''} ${item.last_name && item.last_name !== '-' ? item.last_name : item.lastName || ''}`.trim();
       return [
-        `"${item.ref_id || item.id || ''}"`,
         `"${studentFullName.replace(/"/g, '""')}"`,
         `"${item.date_of_birth || item.dateOfBirth || ''}"`,
         `"${(item.gender || '').replace(/"/g, '""')}"`,
@@ -520,15 +514,13 @@ export default function AdminDashboard() {
       const phone = item.phone || '';
       const purpose = item.purpose || item.society || '';
       const message = item.message || '';
-      const refId = item.ref_id || item.id || '';
 
       const matchesSearch =
         name.toLowerCase().includes(query) ||
         email.toLowerCase().includes(query) ||
         phone.toLowerCase().includes(query) ||
         purpose.toLowerCase().includes(query) ||
-        message.toLowerCase().includes(query) ||
-        String(refId).toLowerCase().includes(query);
+        message.toLowerCase().includes(query);
 
       const itemStatus = item.status || 'New';
       const matchesStatus = statusFilter === 'All Status' || itemStatus === statusFilter;
@@ -572,7 +564,7 @@ export default function AdminDashboard() {
 
     syncLocalContacts((existing) =>
       existing.map((c) =>
-        c.id === item.id || c.ref_id === item.ref_id ? { ...c, status: nextStatus } : c
+        c.id === item.id ? { ...c, status: nextStatus } : c
       )
     );
   };
@@ -600,7 +592,7 @@ export default function AdminDashboard() {
 
     syncLocalContacts((existing) =>
       existing.map((c) =>
-        c.id === selectedContact.id || c.ref_id === selectedContact.ref_id
+        c.id === selectedContact.id
           ? { ...c, status: contactModalStatus, notes: contactModalNotes }
           : c
       )
@@ -622,7 +614,7 @@ export default function AdminDashboard() {
 
     syncLocalContacts((existing) =>
       existing.filter(
-        (c) => c.id !== contactToDelete.id && c.ref_id !== contactToDelete.ref_id
+        (c) => c.id !== contactToDelete.id
       )
     );
 
@@ -633,7 +625,6 @@ export default function AdminDashboard() {
   const handleExportContactsCSV = () => {
     if (!contacts.length) return;
     const headers = [
-      'Reference ID',
       'Name',
       'Email',
       'Phone',
@@ -644,7 +635,6 @@ export default function AdminDashboard() {
       'Received At',
     ];
     const rows = filteredContacts.map((item) => [
-      `"${item.ref_id || item.id || ''}"`,
       `"${(item.name || '').replace(/"/g, '""')}"`,
       `"${(item.email || '').replace(/"/g, '""')}"`,
       `"${(item.phone || '').replace(/"/g, '""')}"`,
@@ -2499,13 +2489,13 @@ export default function AdminDashboard() {
                         return (
                           <button
                             type="button"
-                            key={item.id || item.ref_id}
+                            key={item.id}
                             className="logip-recent-row"
                             onClick={() => handleOpenAdmissionDetail(item)}
                           >
                             <div className="logip-recent-info">
                               <strong>{name}</strong>
-                              <span>{cls} · {item.ref_id || item.id}</span>
+                              <span>{cls}</span>
                             </div>
                             <span className={`logip-status-badge ${getStatusClass(status)}`}>
                               {status}
@@ -2533,7 +2523,7 @@ export default function AdminDashboard() {
                         return (
                           <button
                             type="button"
-                            key={item.id || item.ref_id}
+                            key={item.id}
                             className="logip-recent-row"
                             onClick={() => handleOpenContactDetail(item)}
                           >
@@ -3069,7 +3059,7 @@ export default function AdminDashboard() {
                       : activeTab === 'videos'
                         ? 'Search video sessions...'
                         : activeTab === 'admission'
-                          ? 'Search student, email, grade, ref ID...'
+                          ? 'Search student, parent, email, grade...'
                           : activeTab === 'contact'
                             ? 'Search name, email, purpose, message...'
                             : 'Search category, grade, description...'
@@ -3412,7 +3402,6 @@ export default function AdminDashboard() {
                           item.student_full_name ||
                           `${item.first_name || item.firstName || ''} ${item.last_name && item.last_name !== '-' ? item.last_name : item.lastName || ''}`.trim() ||
                           'Unnamed Applicant';
-                        const refId = item.ref_id || item.id;
                         const appliedClass = item.applied_class || item.appliedClass || '—';
                         const dob = item.date_of_birth || item.dateOfBirth || '—';
                         const dateStr = formatAppDate(item.created_at || item.submittedAt);
@@ -3422,7 +3411,7 @@ export default function AdminDashboard() {
                           : '';
 
                         return (
-                          <div className="logip-table-row" key={item.id || refId}>
+                          <div className="logip-table-row" key={item.id}>
                             <div className="logip-cell-main">
                               <div className="logip-student-icon" aria-hidden="true">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -3432,10 +3421,9 @@ export default function AdminDashboard() {
                               </div>
                               <div className="logip-applicant-info">
                                 <span className="logip-item-title">{studentName}</span>
-                                <span className="logip-cell-ref">
-                                  {refId}
-                                  {item.gender ? ` · ${item.gender}` : ''}
-                                </span>
+                                {item.gender && (
+                                  <span className="logip-cell-ref">{item.gender}</span>
+                                )}
                               </div>
                             </div>
 
@@ -3525,13 +3513,12 @@ export default function AdminDashboard() {
                     ) : (
                       filteredContacts.map((item) => {
                         const senderName = item.name || 'Anonymous';
-                        const refId = item.ref_id || item.id;
                         const purpose = item.purpose || item.society || 'General Inquiry';
                         const dateStr = formatAppDate(item.created_at || item.submittedAt);
                         const currentStatus = item.status || 'New';
 
                         return (
-                          <div className="logip-table-row" key={item.id || refId}>
+                          <div className="logip-table-row" key={item.id}>
                             <div className="logip-cell-main">
                               <div className="logip-student-icon" aria-hidden="true">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -3541,7 +3528,6 @@ export default function AdminDashboard() {
                               </div>
                               <div className="logip-applicant-info">
                                 <span className="logip-item-title">{senderName}</span>
-                                <span className="logip-cell-ref">{refId}</span>
                               </div>
                             </div>
 
@@ -3804,9 +3790,6 @@ export default function AdminDashboard() {
           >
             <div className="logip-detail-modal-header">
               <div>
-                <span className="logip-detail-ref-badge">
-                  {selectedAdmission.ref_id || selectedAdmission.id}
-                </span>
                 <h3 className="logip-detail-modal-title">
                   {selectedAdmission.student_full_name ||
                     `${selectedAdmission.first_name || selectedAdmission.firstName || ''} ${selectedAdmission.last_name && selectedAdmission.last_name !== '-' ? selectedAdmission.last_name : selectedAdmission.lastName || ''}`.trim()}
@@ -3988,8 +3971,8 @@ export default function AdminDashboard() {
               <strong>
                 {admissionToDelete.student_full_name ||
                   `${admissionToDelete.first_name || admissionToDelete.firstName || ''} ${admissionToDelete.last_name && admissionToDelete.last_name !== '-' ? admissionToDelete.last_name : admissionToDelete.lastName || ''}`.trim()}
-              </strong>{' '}
-              (Ref: {admissionToDelete.ref_id || admissionToDelete.id})? This action cannot be undone.
+              </strong>
+              ? This action cannot be undone.
             </p>
             <div className="logip-modal-actions">
               <button
@@ -4025,9 +4008,6 @@ export default function AdminDashboard() {
           >
             <div className="logip-detail-modal-header">
               <div>
-                <span className="logip-detail-ref-badge">
-                  {selectedContact.ref_id || selectedContact.id}
-                </span>
                 <h3 className="logip-detail-modal-title">
                   {selectedContact.name || 'Contact Inquiry'}
                 </h3>
@@ -4141,8 +4121,7 @@ export default function AdminDashboard() {
             <h3>Delete Contact Response</h3>
             <p className="logip-delete-message">
               Are you sure you want to delete the inquiry from{' '}
-              <strong>{contactToDelete.name}</strong>{' '}
-              (Ref: {contactToDelete.ref_id || contactToDelete.id})? This action cannot be undone.
+              <strong>{contactToDelete.name}</strong>? This action cannot be undone.
             </p>
             <div className="logip-modal-actions">
               <button

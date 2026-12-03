@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PageHero from '../components/PageHero';
 import { supabase, packLegacyAdmissionPayload } from '../supabase';
+import { sendAdmissionEmailNotification } from '../utils/admissionEmail';
 import './Admission.css';
 
 const GENDER_OPTIONS = ['Male', 'Female'];
@@ -37,7 +38,6 @@ export default function Admission() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [applicationRef, setApplicationRef] = useState('');
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -76,7 +76,6 @@ export default function Admission() {
     setIsSubmitting(true);
 
     const now = new Date();
-    const refId = `AKJ-ADM-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const fullName = formData.studentFullName.trim();
     const nameParts = fullName.split(/\s+/);
@@ -84,7 +83,6 @@ export default function Admission() {
     const lastName = nameParts.slice(1).join(' ') || '-';
 
     const extendedRecord = {
-      ref_id: refId,
       student_full_name: fullName,
       first_name: firstName,
       last_name: lastName,
@@ -140,7 +138,11 @@ export default function Admission() {
         // ignore localStorage errors
       }
 
-      setApplicationRef(refId);
+      const emailResult = await sendAdmissionEmailNotification(extendedRecord);
+      if (!emailResult.sent) {
+        console.warn('Admission email notification warning:', emailResult.error);
+      }
+
       setSubmitted(true);
     } catch (err) {
       setSubmitError(err?.message || 'Network error submitting enquiry. Please try again.');
@@ -154,7 +156,6 @@ export default function Admission() {
     setDobFocused(false);
     setSubmitError('');
     setSubmitted(false);
-    setApplicationRef('');
   };
 
   return (
@@ -174,7 +175,7 @@ export default function Admission() {
           {submitted ? (
             <div className="admission-form-success">
               <span className="admission-success-badge">
-                ✓ ENQUIRY SUBMITTED · REF: {applicationRef}
+                ✓ ENQUIRY SUBMITTED
               </span>
               <h2 className="admission-success-heading">Thank You for Your Enquiry</h2>
               <p className="admission-success-text">

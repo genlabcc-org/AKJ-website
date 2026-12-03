@@ -89,7 +89,7 @@ export default function AgencyIntro() {
 
         {/* RIGHT COLUMN */}
         <div className="agency-intro-right">
-          <p className="agency-intro-body">
+          <p className="agency-intro-point">
             <strong>One Seamless Cambridge Journey: </strong>
             From Early Years (EY1) to Grade 10 (IGCSE), students follow one unified Cambridge pathway where every stage builds naturally on the last—so moving up never feels like starting over.
           </p>
