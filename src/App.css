@@ -21,13 +21,13 @@
 }
 
 #smooth-content {
-  padding-top: var(--header-height, 107px);
+  padding-top: var(--header-height, 123px);
   width: 100%;
 }
 
 @media (max-width: 960px) {
   #smooth-content {
-    padding-top: var(--header-height, 95px);
+    padding-top: var(--header-height, 105px);
   }
 }
 
