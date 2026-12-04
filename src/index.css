@@ -194,3 +194,16 @@ img, video {
   width: 0;
   height: 0;
 }
+
+/* SplitText 3D Line & Character Reveal GPU Hints */
+.akj-split-line {
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  backface-visibility: visible;
+}
+
+.akj-flip-char {
+  display: inline-block;
+  will-change: transform, opacity;
+  backface-visibility: visible;
+}
