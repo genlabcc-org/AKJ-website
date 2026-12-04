@@ -143,7 +143,66 @@ export default function SiteTextAnimations({ pathname, revealReady }) {
       });
     };
 
+    const animateHomeHeroCharFlip = (el) => {
+      if (shouldSkipElement(el, initialized)) return;
+      initialized.add(el);
+
+      const isMainline = el.classList.contains('site-hero-mainline');
+      const isSubline = el.classList.contains('site-hero-subline');
+      const stagger = isMainline ? 0.05 : isSubline ? 0.035 : 0.02;
+      const delay = isMainline ? 0 : isSubline ? 0.25 : 0.5;
+
+      ctx.add(() => {
+        gsap.set(el, { opacity: 1 });
+        const split = SplitText.create(el, {
+          type: 'chars, words',
+          charsClass: 'akj-flip-char',
+        });
+
+        if (!split.chars?.length) {
+          split?.revert();
+          return;
+        }
+
+        const tween = gsap.from(split.chars, {
+          duration: 1,
+          opacity: 0,
+          scale: 0,
+          y: 80,
+          rotationX: 180,
+          transformOrigin: '0% 50% -50',
+          ease: 'back',
+          stagger,
+          delay,
+          paused: !revealReadyRef.current,
+          onComplete: () => {
+            el.dataset.gsapTextRevealed = 'true';
+            split.revert();
+          },
+        });
+
+        if (!revealReadyRef.current) {
+          pausedHeroTweensRef.current.push(tween);
+        }
+
+        cleanups.push(() => {
+          split?.revert();
+          gsap.set(el, { clearProps: 'opacity,transform' });
+        });
+      });
+    };
+
     const animateSplitElement = (el, variant, heroIndexRef) => {
+      if (
+        el.closest('.home-page') &&
+        (el.classList.contains('site-hero-mainline') ||
+          el.classList.contains('site-hero-subline') ||
+          el.classList.contains('site-hero-subtitle'))
+      ) {
+        animateHomeHeroCharFlip(el);
+        return;
+      }
+
       if (shouldSkipElement(el, initialized)) return;
 
       // Never split elements wrapping block children (like .site-hero-title) or SVG/media nodes

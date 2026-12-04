@@ -1,3 +1,36 @@
+/* Home Hero 3D SplitText Character Flip Styles */
+.home-page .site-hero-title,
+.home-page .site-hero-subtitle {
+  perspective: 900px;
+  font-kerning: none;
+  -webkit-text-rendering: optimizeSpeed;
+  text-rendering: optimizeSpeed;
+  will-change: transform;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+.home-page .site-hero-mainline,
+.home-page .site-hero-subline,
+.home-page .site-hero-subtitle {
+  opacity: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.home-page .akj-flip-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .site-hero-mainline,
+  .home-page .site-hero-subline,
+  .home-page .site-hero-subtitle {
+    opacity: 1 !important;
+  }
+}
+
 /* Services Section */
 .services-section {
   background-color: var(--color-light-gray);
