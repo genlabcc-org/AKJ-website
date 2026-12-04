@@ -49,7 +49,7 @@ export default function Home() {
       />
 
       {/* HERO VIDEO */}
-      <HeroVideo src="/Akj_intro_ai.mp4" />
+      <HeroVideo src="/akj%20video%20for%20website.mp4" />
 
       {/* AGENCY INTRO */}
       <AgencyIntro />
