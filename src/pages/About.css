@@ -220,31 +220,6 @@
   margin: 0;
 }
 
-/* BOTTOM CENTER ARROWS */
-.bbb-about-slider-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 36px;
-  margin-top: 56px;
-}
-
-.bbb-about-arrow-btn {
-  background: none;
-  border: none;
-  padding: 8px;
-  color: #4b5563;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.18s ease, transform 0.18s ease;
-}
-
-.bbb-about-arrow-btn:hover {
-  color: #000000;
-}
-
 /* RESPONSIVE */
 @media (max-width: 1024px) {
   .bbb-about-columns-grid {
