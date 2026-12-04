@@ -92,10 +92,10 @@ export default function NewsFlash({ blogs }) {
       <div className="newsflash-header">
         <h2 className="newsflash-heading">Latest blog posts </h2>
         <p className="newsflash-lead">
-          Latest articles, insights and solutions published by our team ... Find everything here in our latest blogs.
+          Explore the latest school news, insights, achievements, and updates from our community.
         </p>
       </div>
- 
+
       {/* DIVIDER UNDER INTRO */}
       <div className="newsflash-sub-divider"></div>
 

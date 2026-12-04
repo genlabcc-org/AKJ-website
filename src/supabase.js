@@ -75,7 +75,7 @@ export function getVideoEmbedInfo(rawUrl) {
     const videoId = ytMatch[1];
     return {
       type: 'iframe',
-      src: `https://www.youtube.com/embed/${videoId}`,
+      src: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`,
       thumb: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
     };
   }

@@ -50,7 +50,21 @@ export default function HomeVideos() {
     return (
       <article key={`${item.id}-${index}`} className="home-video-card">
         <div className="home-video-media">
-          {embedInfo?.type === 'iframe' ? (
+          {embedInfo?.type === 'iframe' && thumbSrc ? (
+            <>
+              <img
+                src={thumbSrc}
+                alt={item.title}
+                className="home-video-poster"
+                loading="lazy"
+              />
+              <span className="home-video-play-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="7 4 20 12 7 20 7 4" />
+                </svg>
+              </span>
+            </>
+          ) : embedInfo?.type === 'iframe' ? (
             <iframe
               src={embedInfo.src}
               title={item.title}
@@ -97,14 +111,14 @@ export default function HomeVideos() {
             {sessionDate && (
               <span className="home-video-date">{sessionDate}</span>
             )}
-            <h3 className="home-video-title">{item.title}</h3>
+            <h3 className="home-video-title" title={item.title}>{item.title}</h3>
           </a>
         ) : (
           <div className="home-video-meta">
             {sessionDate && (
               <span className="home-video-date">{sessionDate}</span>
             )}
-            <h3 className="home-video-title">{item.title}</h3>
+            <h3 className="home-video-title" title={item.title}>{item.title}</h3>
           </div>
         )}
       </article>

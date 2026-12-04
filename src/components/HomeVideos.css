@@ -77,8 +77,8 @@
 /* STATIC GRID (< 4 vertical videos) */
 .home-videos-static-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(235px, 270px));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 340px));
+  gap: 28px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -92,15 +92,16 @@
 
 .home-videos-marquee-track {
   display: flex;
-  gap: 24px;
-  padding-right: 24px;
+  align-items: stretch;
+  gap: 28px;
+  padding-right: 28px;
   width: max-content;
   animation: homeVideosMarquee var(--marquee-duration, 18s) linear infinite;
   will-change: transform;
 }
 
 .home-videos-marquee-track .home-video-card {
-  width: 260px;
+  width: 340px;
   flex-shrink: 0;
 }
 
@@ -125,9 +126,10 @@
 .home-video-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 9 / 13.5;
+  aspect-ratio: 9 / 13;
   background-color: #111111;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .home-video-iframe,
@@ -147,13 +149,40 @@
   cursor: pointer;
 }
 
+.home-video-play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.72);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  z-index: 1;
+  backdrop-filter: blur(4px);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  pointer-events: none;
+}
+
+.home-video-card:hover .home-video-play-badge {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: #1E459F;
+}
+
 .home-video-meta {
-  padding: 16px 18px 20px;
+  padding: 16px 20px 20px;
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 6px;
   background-color: #f6f7fa;
   text-decoration: none;
+  box-sizing: border-box;
 }
 
 .home-video-meta-link {
@@ -167,17 +196,25 @@
 .home-video-date {
   font-family: var(--font-family-light);
   font-size: 13px;
+  line-height: 1.3;
   color: #6b7280;
+  flex-shrink: 0;
 }
 
 .home-video-title {
   font-family: var(--font-family);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.38;
   text-transform: uppercase;
   color: #000000;
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: calc(1.38em * 3);
 }
 
 @media (max-width: 1024px) {
@@ -185,8 +222,12 @@
     padding: 30px 32px 48px;
   }
 
+  .home-videos-static-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 300px));
+  }
+
   .home-videos-marquee-track .home-video-card {
-    width: 235px;
+    width: 300px;
   }
 }
 
@@ -202,11 +243,11 @@
   }
 
   .home-videos-static-grid {
-    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
     gap: 20px;
   }
 
   .home-videos-marquee-track .home-video-card {
-    width: 215px;
+    width: 265px;
   }
 }
