@@ -220,7 +220,7 @@ export default function AgencyIntro() {
         <div className="agency-pillar-card">
           <div className="agency-pillar-img-wrap">
             <img
-              src="/images/s7.jpeg"
+              src="/images/innovative.jpeg"
               alt="Innovative"
               className="agency-pillar-img"
               loading="lazy"
