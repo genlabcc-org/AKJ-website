@@ -188,7 +188,7 @@ export default function AgencyIntro() {
         <div className="agency-pillar-card">
           <div className="agency-pillar-img-wrap">
             <img
-              src="/images/AKJ P1.png"
+              src="/images/AKJ P1.jpg"
               alt="Confident"
               className="agency-pillar-img"
               loading="lazy"
@@ -204,7 +204,7 @@ export default function AgencyIntro() {
         <div className="agency-pillar-card">
           <div className="agency-pillar-img-wrap">
             <img
-              src="/images/s6.jpeg"
+              src="/images/reflective.jpeg"
               alt="Reflective"
               className="agency-pillar-img"
               loading="lazy"
