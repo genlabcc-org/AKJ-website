@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import './About.css';
 
@@ -34,22 +33,6 @@ const CAMBRIDGE_STAGES = [
 ];
 
 export default function About() {
-  const [startIndex, setStartIndex] = useState(0);
-
-  const handlePrev = () => {
-    setStartIndex((prev) =>
-      prev === 0 ? CAMBRIDGE_STAGES.length - 1 : prev - 1
-    );
-  };
-
-  const handleNext = () => {
-    setStartIndex((prev) => (prev + 1) % CAMBRIDGE_STAGES.length);
-  };
-
-  const visibleStages = Array.from({ length: 4 }, (_, idx) => {
-    return CAMBRIDGE_STAGES[(startIndex + idx) % CAMBRIDGE_STAGES.length];
-  });
-
   return (
     <div className="bbb-about-page">
       <div className="bbb-about-container">
@@ -135,7 +118,7 @@ export default function About() {
           </div>
 
           <div className="bbb-about-columns-grid">
-            {visibleStages.map((stage) => (
+            {CAMBRIDGE_STAGES.map((stage) => (
               <article key={stage.id} className="bbb-about-col-item">
                 <div className="bbb-about-logo-lockup" aria-hidden="true">
                   <span className="bbb-lockup-eyebrow">{stage.markTop}</span>
@@ -147,30 +130,6 @@ export default function About() {
             ))}
           </div>
 
-          <div className="bbb-about-slider-nav">
-            <button
-              type="button"
-              className="bbb-about-arrow-btn"
-              onClick={handlePrev}
-              aria-label="Previous stage"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="11 18 5 12 11 6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="bbb-about-arrow-btn"
-              onClick={handleNext}
-              aria-label="Next stage"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="13 6 19 12 13 18" />
-              </svg>
-            </button>
-          </div>
         </section>
       </div>
     </div>

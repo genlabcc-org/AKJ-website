@@ -136,14 +136,69 @@ export default function SiteTextAnimations({ pathname, revealReady }) {
     const cleanups = [];
     const ctx = gsap.context(() => {}, container);
 
-    const registerMaskPadding = (split) => {
-      split.masks?.forEach((maskEl) => {
-        maskEl.style.paddingBottom = '0.12em';
-        maskEl.style.marginBottom = '-0.12em';
+    const animateHomeHeroCharFlip = (el) => {
+      if (shouldSkipElement(el, initialized)) return;
+      initialized.add(el);
+
+      const isMainline = el.classList.contains('site-hero-mainline');
+      const isSubline = el.classList.contains('site-hero-subline');
+      const stagger = isMainline ? 0.035 : isSubline ? 0.025 : 0.015;
+      const delay = isMainline ? 0 : isSubline ? 0.65 : 1.35;
+      const duration = isMainline ? 0.9 : isSubline ? 0.85 : 0.8;
+      const ease = isMainline ? 'back.out(1.25)' : isSubline ? 'back.out(1.2)' : 'back.out(1.15)';
+
+      ctx.add(() => {
+        gsap.set(el, { opacity: 1 });
+        const split = SplitText.create(el, {
+          type: 'chars, words',
+          charsClass: 'akj-flip-char',
+        });
+
+        if (!split.chars?.length) {
+          split?.revert();
+          return;
+        }
+
+        const tween = gsap.from(split.chars, {
+          duration,
+          opacity: 0,
+          scale: isMainline || isSubline ? 0 : 0.25,
+          y: isMainline ? 60 : isSubline ? 50 : 36,
+          rotationX: isMainline || isSubline ? 180 : 140,
+          transformOrigin: isMainline ? '0% 50% -40' : isSubline ? '0% 50% -36' : '0% 50% -28',
+          ease,
+          stagger,
+          delay,
+          force3D: true,
+          paused: !revealReadyRef.current,
+          onComplete: () => {
+            el.dataset.gsapTextRevealed = 'true';
+            split.revert();
+          },
+        });
+
+        if (!revealReadyRef.current) {
+          pausedHeroTweensRef.current.push(tween);
+        }
+
+        cleanups.push(() => {
+          split?.revert();
+          gsap.set(el, { clearProps: 'opacity,transform' });
+        });
       });
     };
 
     const animateSplitElement = (el, variant, heroIndexRef) => {
+      if (
+        el.closest('.home-page') &&
+        (el.classList.contains('site-hero-mainline') ||
+          el.classList.contains('site-hero-subline') ||
+          el.classList.contains('site-hero-subtitle'))
+      ) {
+        animateHomeHeroCharFlip(el);
+        return;
+      }
+
       if (shouldSkipElement(el, initialized)) return;
 
       // Never split elements wrapping block children (like .site-hero-title) or SVG/media nodes
@@ -158,62 +213,132 @@ export default function SiteTextAnimations({ pathname, revealReady }) {
       const rect = el.getBoundingClientRect();
       const isAboveFold = rect.top < window.innerHeight * 0.92;
       const isHeading = variant === 'heading';
-      const delay = isAboveFold ? Math.min(0.42, heroIndexRef.current * 0.08) : 0;
+      const delay = isAboveFold ? Math.min(0.45, heroIndexRef.current * 0.1) : 0;
       if (isAboveFold) heroIndexRef.current += 1;
 
+      const useCharFlip = isHeading && el.children.length === 0 && el.textContent.trim().length <= 120;
+
       ctx.add(() => {
+        gsap.set(el, { perspective: 900 });
+
+        if (useCharFlip) {
+          const split = SplitText.create(el, {
+            type: 'lines, chars',
+            linesClass: 'akj-split-line',
+            charsClass: 'akj-flip-char',
+            deepSlice: true,
+          });
+
+          if (!split.lines?.length || !split.chars?.length) {
+            split?.revert();
+            gsap.set(el, { clearProps: 'perspective' });
+            return;
+          }
+
+          const tl = gsap.timeline({
+            delay,
+            paused: isAboveFold && !revealReadyRef.current,
+            onComplete: () => {
+              el.dataset.gsapTextRevealed = 'true';
+              split.revert();
+              gsap.set(el, { clearProps: 'perspective,transform,opacity' });
+            },
+            ...(isAboveFold
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: el,
+                    start: 'top 90%',
+                    once: true,
+                  },
+                }),
+          });
+
+          // Present each line separately in sequence with smooth 3D character flip
+          split.lines.forEach((lineEl, lineIdx) => {
+            const lineChars = lineEl.querySelectorAll('.akj-flip-char');
+            if (!lineChars.length) return;
+            const charStagger = Math.min(0.026, 0.38 / Math.max(1, lineChars.length));
+
+            tl.from(
+              lineChars,
+              {
+                duration: 0.85,
+                opacity: 0,
+                scale: 0,
+                y: 42,
+                rotationX: 160,
+                transformOrigin: '0% 50% -35',
+                ease: 'back.out(1.2)',
+                stagger: charStagger,
+                force3D: true,
+              },
+              lineIdx * 0.22
+            );
+          });
+
+          if (isAboveFold && !revealReadyRef.current) {
+            pausedHeroTweensRef.current.push(tl);
+          }
+
+          cleanups.push(() => {
+            split?.revert();
+            gsap.set(el, { clearProps: 'perspective,opacity,transform' });
+          });
+          return;
+        }
+
         const split = SplitText.create(el, {
           type: 'lines',
-          mask: 'lines',
           linesClass: 'akj-split-line',
           deepSlice: true,
-          smartWrap: true,
-          autoSplit: true,
-          onSplit(self) {
-            registerMaskPadding(self);
-
-            if (el.dataset.gsapTextRevealed === 'true' || !self.lines?.length) {
-              return undefined;
-            }
-
-            const lineCount = self.lines.length;
-            const baseStagger = isHeading ? 0.085 : 0.055;
-            const stagger = Math.min(baseStagger, 0.48 / Math.max(1, lineCount));
-
-            const tween = gsap.from(self.lines, {
-              yPercent: isHeading ? 105 : 88,
-              opacity: 0,
-              duration: isHeading ? 1.05 : 0.95,
-              stagger,
-              delay,
-              ease: 'power3.out',
-              force3D: true,
-              paused: isAboveFold && !revealReadyRef.current,
-              clearProps: 'transform,opacity',
-              onComplete: () => {
-                el.dataset.gsapTextRevealed = 'true';
-              },
-              ...(isAboveFold
-                ? {}
-                : {
-                    scrollTrigger: {
-                      trigger: el,
-                      start: 'top 91%',
-                      once: true,
-                    },
-                  }),
-            });
-
-            if (isAboveFold && !revealReadyRef.current) {
-              pausedHeroTweensRef.current.push(tween);
-            }
-
-            return tween;
-          },
         });
+
+        if (!split.lines?.length) {
+          split?.revert();
+          gsap.set(el, { clearProps: 'perspective' });
+          return;
+        }
+
+        const lineCount = split.lines.length;
+        const lineStagger = Math.min(0.14, 0.65 / Math.max(1, lineCount));
+
+        const tween = gsap.from(split.lines, {
+          duration: 0.9,
+          opacity: 0,
+          scale: 0.96,
+          y: 34,
+          rotationX: 75,
+          transformOrigin: '0% 50% -28',
+          ease: 'back.out(1.15)',
+          stagger: lineStagger,
+          delay,
+          force3D: true,
+          paused: isAboveFold && !revealReadyRef.current,
+          clearProps: 'transform,opacity',
+          onComplete: () => {
+            el.dataset.gsapTextRevealed = 'true';
+            split.revert();
+            gsap.set(el, { clearProps: 'perspective,transform,opacity' });
+          },
+          ...(isAboveFold
+            ? {}
+            : {
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 90%',
+                  once: true,
+                },
+              }),
+        });
+
+        if (isAboveFold && !revealReadyRef.current) {
+          pausedHeroTweensRef.current.push(tween);
+        }
 
         cleanups.push(() => {
           split?.revert();
+          gsap.set(el, { clearProps: 'perspective,opacity,transform' });
         });
       });
     };
@@ -277,6 +402,11 @@ export default function SiteTextAnimations({ pathname, revealReady }) {
       ScrollTrigger.refresh();
     };
 
+    const handleLoadRefresh = () => {
+      if (!cancelled) ScrollTrigger.refresh();
+    };
+    window.addEventListener('load', handleLoadRefresh);
+
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
 
     fontsReady.then(() => {
@@ -294,7 +424,7 @@ export default function SiteTextAnimations({ pathname, revealReady }) {
               Array.from(m.addedNodes).some((n) => {
                 if (n.nodeType !== Node.ELEMENT_NODE) return false;
                 const cls = typeof n.className === 'string' ? n.className : '';
-                return !cls.includes('akj-split-line');
+                return !cls.includes('akj-split-line') && !cls.includes('akj-flip-char');
               })
             );
           });
@@ -303,7 +433,7 @@ export default function SiteTextAnimations({ pathname, revealReady }) {
           clearTimeout(scanTimeoutId);
           scanTimeoutId = setTimeout(() => {
             if (!cancelled) scanAndAnimate();
-          }, 60);
+          }, 80);
         });
 
         observer.observe(container, { childList: true, subtree: true });
@@ -312,6 +442,7 @@ export default function SiteTextAnimations({ pathname, revealReady }) {
 
     return () => {
       cancelled = true;
+      window.removeEventListener('load', handleLoadRefresh);
       pausedHeroTweensRef.current = [];
       if (rafId !== null) cancelAnimationFrame(rafId);
       clearTimeout(scanTimeoutId);
