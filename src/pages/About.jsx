@@ -40,12 +40,12 @@ export default function About() {
         <section className="bbb-about-split-section">
           <div className="bbb-about-left">
             <span className="bbb-about-kicker">THE CAMBRIDGE WAY</span>
-          </div>
-
-          <div className="bbb-about-right">
             <h1 className="bbb-about-heading">
               ONE JOURNEY, FROM EY1 TO GRADE 10
             </h1>
+          </div>
+
+          <div className="bbb-about-right">
             <p className="bbb-about-text">
               At AKJ, your child follows a single Cambridge learning path from
               EY1 all the way to Grade 10 and IGCSE. Each stage builds on the
@@ -82,12 +82,12 @@ export default function About() {
         <section className="bbb-about-split-section">
           <div className="bbb-about-left">
             <span className="bbb-about-kicker">CENTRE NO. IA998</span>
-          </div>
-
-          <div className="bbb-about-right">
             <h2 className="bbb-about-heading">
               A REGISTERED CAMBRIDGE SCHOOL
             </h2>
+          </div>
+
+          <div className="bbb-about-right">
             <p className="bbb-about-text">
               AKJ International School is officially registered with Cambridge
               International Education as a Cambridge school (Centre No. IA998)
@@ -111,8 +111,6 @@ export default function About() {
           <div className="bbb-about-stages-header">
             <div className="bbb-about-left">
               <span className="bbb-about-kicker">STAGE, GRADES &amp; AGES</span>
-            </div>
-            <div className="bbb-about-right">
               <h2 className="bbb-about-heading">THE CAMBRIDGE PATHWAY</h2>
             </div>
           </div>

@@ -48,13 +48,20 @@
   align-items: start;
 }
 
+.bbb-about-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
 .bbb-about-kicker {
   display: inline-block;
   font-family: var(--font-family);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 22px;
-  letter-spacing: 0.4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: #000000;
   margin: 0;
@@ -68,7 +75,7 @@
   line-height: 50px;
   letter-spacing: normal;
   word-spacing: 0px;
-  margin: -6px 0px 26px;
+  margin: 0px;
   padding: 0px;
   font-weight: 400;
   font-style: normal;
@@ -80,6 +87,7 @@
   text-decoration: none;
   text-align: start;
   text-indent: 0px;
+  max-width: 520px;
 }
 
 .bbb-about-text {
@@ -148,10 +156,9 @@
 }
 
 .bbb-about-stages-header {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   margin-bottom: 56px;
 }
 

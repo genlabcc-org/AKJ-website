@@ -52,7 +52,9 @@ export default function Faq() {
         <section className="bbb-faq-split-section">
           <div className="bbb-faq-left">
             <span className="bbb-faq-kicker">WHY CAMBRIDGE? (FAQ)</span>
-
+            <h1 className="bbb-faq-heading">
+              WHY DID AKJ CHOOSE CAMBRIDGE?
+            </h1>
             <p className="bbb-faq-left-lead">
               Because it teaches children how to think, not just what to
               memorise. Cambridge learners ask questions, explain their ideas
@@ -63,10 +65,6 @@ export default function Faq() {
           </div>
 
           <div className="bbb-faq-right">
-            <h1 className="bbb-faq-heading">
-              WHY DID AKJ CHOOSE CAMBRIDGE?
-            </h1>
-
             <h2 className="bbb-faq-subheading">
               HOW IS IT DIFFERENT FROM A REGULAR BOARD?
             </h2>
@@ -97,7 +95,9 @@ export default function Faq() {
         <section className="bbb-faq-split-section">
           <div className="bbb-faq-left">
             <span className="bbb-faq-kicker">LANGUAGES AT AKJ</span>
-
+            <h2 className="bbb-faq-heading">
+              WHAT LANGUAGES DO CHILDREN LEARN?
+            </h2>
             <p className="bbb-faq-left-lead">
               English is the medium of learning. Children also learn Tamil and
               Hindi, and Malayalam is available for students who want it. We
@@ -107,10 +107,6 @@ export default function Faq() {
           </div>
 
           <div className="bbb-faq-right">
-            <h2 className="bbb-faq-heading">
-              WHAT LANGUAGES DO CHILDREN LEARN?
-            </h2>
-
             <h3 className="bbb-faq-subheading">
               MULTILINGUAL LEARNING &amp; SUPPORT
             </h3>
@@ -129,6 +125,9 @@ export default function Faq() {
         <section className="bbb-faq-split-section">
           <div className="bbb-faq-left">
             <span className="bbb-faq-kicker">RECOGNITION &amp; MOBILITY</span>
+            <h2 className="bbb-faq-heading">
+              IS CAMBRIDGE RECOGNISED IN INDIA?
+            </h2>
 
             <div className="bbb-faq-emblem-lockup" aria-hidden="true">
               <div className="bbb-faq-emblem-badge">
@@ -143,10 +142,6 @@ export default function Faq() {
           </div>
 
           <div className="bbb-faq-right">
-            <h2 className="bbb-faq-heading">
-              IS CAMBRIDGE RECOGNISED IN INDIA?
-            </h2>
-
             <p className="bbb-faq-body-text">
               Yes. Cambridge qualifications are accepted by Indian universities,
               and IGCSE is recognised as equivalent to Class 10. They&apos;re

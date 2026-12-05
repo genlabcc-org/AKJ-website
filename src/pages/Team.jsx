@@ -642,12 +642,12 @@ export default function Team() {
         <section className="bbb-team-split-section">
           <div className="bbb-team-left">
             <span className="bbb-team-kicker">OUR TEAM</span>
-          </div>
-
-          <div className="bbb-team-right">
             <h1 className="bbb-team-heading">
               FACILITATORS WHO KEEP LEARNING TOO
             </h1>
+          </div>
+
+          <div className="bbb-team-right">
             <p className="bbb-team-lead">
               At AKJ, we call our teachers facilitators, because their job
               isn&apos;t just to deliver a lesson. It&apos;s to guide each child

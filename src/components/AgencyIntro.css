@@ -218,14 +218,16 @@
 .agency-apart-left {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .agency-apart-eyebrow {
   font-family: var(--font-family);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: #000000;
   margin: 0;
@@ -245,7 +247,7 @@
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #000000;
-  margin: 0 0 24px 0;
+  margin: 0;
 }
 
 .agency-apart-lead {
@@ -318,7 +320,6 @@
   .agency-apart-title {
     font-size: 32px;
     line-height: 1.2;
-    margin-bottom: 18px;
   }
 
   .agency-apart-lead {

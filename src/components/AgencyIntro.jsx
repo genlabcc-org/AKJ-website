@@ -147,11 +147,11 @@ export default function AgencyIntro() {
 
       <div className="agency-apart-grid">
         <div className="agency-apart-left">
-          <h2 className="agency-apart-eyebrow">CENTRE NO. IA998</h2>
+          <p className="agency-apart-eyebrow">CENTRE NO. IA998</p>
+          <h2 className="agency-apart-title">Learner qualities</h2>
         </div>
 
         <div className="agency-apart-right">
-          <h3 className="agency-apart-title">Learner qualities</h3>
           <p className="agency-apart-lead">
             AKJ International School is officially registered with Cambridge
             International Education as a Cambridge school (Centre No. IA998) for

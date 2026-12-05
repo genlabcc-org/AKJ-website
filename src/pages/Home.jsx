@@ -41,11 +41,11 @@ export default function Home() {
       <PageHero
         title={
           <>
-            <span className="site-hero-mainline">Cambridge Journey.</span>
-            <span className="site-hero-subline">Building Minds Beyond Borders.</span>
+            <span className="site-hero-mainline">Cambridge journey.</span>
+            <span className="site-hero-subline">Building minds beyond borders.</span>
           </>
         }
-        subtitle="A Cambridge School in Thuckalay . EY1 to Grade 10"
+        subtitle="A Cambridge school in Thuckalay . EY1 to Grade 10"
       />
 
       {/* HERO VIDEO */}

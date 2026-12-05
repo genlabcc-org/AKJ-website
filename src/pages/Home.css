@@ -8,6 +8,21 @@
   will-change: transform;
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
+  text-transform: none;
+  text-align: left;
+  width: 100%;
+}
+
+.home-page .site-hero-mainline {
+  margin-left: -0.05em;
+}
+
+.home-page .site-hero-subline {
+  margin-left: -0.055em;
+}
+
+.home-page .site-hero-subtitle {
+  margin-left: 0;
 }
 
 .home-page .site-hero-mainline,
