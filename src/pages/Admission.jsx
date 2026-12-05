@@ -6,7 +6,7 @@ import './Admission.css';
 
 const GENDER_OPTIONS = ['Male', 'Female'];
 
-const GRADE_OPTIONS = ['EY1', 'EY2', 'EY3', 'Gr 1', 'Gr 2', 'Gr 3', 'Gr 4', 'Gr 5'];
+const GRADE_OPTIONS = ['EY1', 'EY2', 'EY3', 'Gr 1', 'Gr 2', 'Gr 3', 'Gr 4', 'Gr 5', 'Gr 6', 'Gr 7', 'Gr 8', 'Gr 9'];
 
 const HEAR_ABOUT_OPTIONS = ['Referral', 'Advertisement', 'Social media', 'Self'];
 
@@ -167,7 +167,7 @@ export default function Admission() {
             <span className="site-hero-subline">Academic Year 2026–27.</span>
           </>
         }
-        subtitle="AKJ International School · Kumaracoil Junction, Thuckalay · EY1 to Gr 5"
+        subtitle="AKJ International School · Kumaracoil Junction, Thuckalay · EY1 to Gr 9"
       />
 
       <section className="admission-form-section">

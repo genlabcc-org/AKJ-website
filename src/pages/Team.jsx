@@ -2,6 +2,27 @@ import React, { useState } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import './Team.css';
 
+const SATHEENDIRAN_PROFILE = {
+  slug: 'mr-satheendiran-s',
+  name: 'Mr. Satheendiran S',
+  role: 'Operations Manager',
+  initials: 'SS',
+  photo: '/akj team/satheendran.jpeg',
+  stage: 'Campus Facilities, Safety & Logistics',
+  quote:
+    'Success comes from dedication, responsibility and the ability to turn plans into action.',
+  bio: [
+    'Hello! I am Satheendiran S, an experienced Operations Manager with 14 years of professional experience in administration and organizational management. I have experience in coordinating daily operations, managing administrative activities, maintaining records and ensuring the smooth functioning of the organization.',
+    'I believe effective management requires proper planning, teamwork, clear communication and timely decision-making. I am committed to handling responsibilities efficiently, solving challenges and maintaining high standards of work. My goal is to contribute my knowledge and experience towards organizational growth and continuous improvement.',
+  ],
+  focusAreas: [
+    'Campus Safety & Security Compliance',
+    'Facilities & Infrastructure Maintenance',
+    'Transport & Daily Logistics Management',
+    'Organizational Growth & Continuous Improvement',
+  ],
+};
+
 const TEAM_GROUPS = [
   {
     id: 'leadership',
@@ -105,25 +126,8 @@ const TEAM_GROUPS = [
         ],
       },
       {
-        slug: 'mr-satheendiran-s',
-        name: 'Mr. Satheendiran S',
-        role: 'Operations Manager',
+        ...SATHEENDIRAN_PROFILE,
         group: 'Administration',
-        initials: 'SS',
-        photo: '/akj team/satheendran.jpeg',
-        stage: 'Campus Facilities, Safety & Logistics',
-        quote:
-          'Success comes from dedication, responsibility and the ability to turn plans into action.',
-        bio: [
-          'Hello! I am Satheendiran S, an experienced Operations Manager with 14 years of professional experience in administration and organizational management. I have experience in coordinating daily operations, managing administrative activities, maintaining records and ensuring the smooth functioning of the organization.',
-          'I believe effective management requires proper planning, teamwork, clear communication and timely decision-making. I am committed to handling responsibilities efficiently, solving challenges and maintaining high standards of work. My goal is to contribute my knowledge and experience towards organizational growth and continuous improvement.',
-        ],
-        focusAreas: [
-          'Campus Safety & Security Compliance',
-          'Facilities & Infrastructure Maintenance',
-          'Transport & Daily Logistics Management',
-          'Organizational Growth & Continuous Improvement',
-        ],
       },
       {
         slug: 'ms-nima-s',
@@ -318,19 +322,12 @@ const TEAM_GROUPS = [
         ],
       },
       {
-        slug: 'sheeba-g',
-        name: 'Sheeba G',
-        role: 'Facilitator',
-        group: 'Facilitators',
-        initials: 'SG',
-        stage: 'Cambridge Primary & Lower Secondary',
-      },
-      {
         slug: 'mr-abinesh-t',
         name: 'Mr. T. Abinesh',
         role: 'Physical Educator',
         group: 'Facilitators',
         initials: 'TA',
+        photo: '/akj team/abinesh.jpeg',
         stage: 'Physical Education, Sports & Wellness',
         quote:
           'Physical education is more than building strength and stamina; it is about nurturing discipline, resilience, teamwork, and confidence, empowering every student to grow in body, mind, and character.',
@@ -404,6 +401,10 @@ const TEAM_GROUPS = [
     title: 'FRONT OFFICE',
     subtitle: 'Student Admissions & Parent Relations',
     members: [
+      {
+        ...SATHEENDIRAN_PROFILE,
+        group: 'Front Office',
+      },
       {
         slug: 'ms-kanmani-p',
         name: 'Ms. Kanmani P',
@@ -632,7 +633,7 @@ export default function Team() {
       ? TEAM_GROUPS
       : TEAM_GROUPS.filter((g) => g.id === activeFilter);
 
-  const totalMembers = allMembers.length;
+  const totalMembers = new Set(allMembers.map((m) => m.slug)).size;
 
   return (
     <div className="bbb-team-page">
