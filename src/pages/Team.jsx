@@ -174,18 +174,11 @@ const TEAM_GROUPS = [
           'Smooth Transition from EY3 to Grade 1',
         ],
       },
-    ],
-  },
-  {
-    id: 'facilitators',
-    title: 'FACILITATORS',
-    subtitle: 'Primary, Secondary & Specialist Educators',
-    members: [
       {
         slug: 'ms-ananthi-v',
         name: 'Ms. Ananthi V',
         role: 'Mathematics Facilitator',
-        group: 'Facilitators',
+        group: 'Coordinators',
         initials: 'AV',
         photo: '/akj team/ananthi.jpeg',
         stage: 'Cambridge Mathematics',
@@ -202,7 +195,7 @@ const TEAM_GROUPS = [
         slug: 'ms-adansia-mary-b',
         name: 'Ms. Adansia Mary B',
         role: 'English Facilitator',
-        group: 'Facilitators',
+        group: 'Coordinators',
         initials: 'AM',
         photo: '/akj team/adansia.jpeg',
         stage: 'Cambridge English',
@@ -219,7 +212,7 @@ const TEAM_GROUPS = [
         slug: 'ms-jeba-jincy-r',
         name: 'Ms. Jeba Jincy R',
         role: 'Science Facilitator',
-        group: 'Facilitators',
+        group: 'Coordinators',
         initials: 'JJ',
         photo: '/akj team/jeba.jpeg',
         stage: 'Cambridge Science & Scientific Enquiry',
@@ -232,6 +225,13 @@ const TEAM_GROUPS = [
           'Curiosity & Discovery-Led Science',
         ],
       },
+    ],
+  },
+  {
+    id: 'facilitators',
+    title: 'FACILITATORS',
+    subtitle: 'Primary, Secondary & Specialist Educators',
+    members: [
       {
         slug: 'saranya-g-r',
         name: 'Ms. Saranya G R',
