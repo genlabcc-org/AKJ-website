@@ -41,10 +41,6 @@ const SPLIT_BODY_SELECTOR = [
 
 const GLIDE_ITEM_SELECTOR = [
   '.bbb-faq-arrow-item',
-  '.akj-footer-list li',
-  '.akj-footer-contact-item',
-  '.akj-footer-copyright',
-  '.akj-footer-legal-links',
   '.bbb-centre-badge',
   '.bbb-centre-code',
   '.bbb-learner-stage-pill',
@@ -58,7 +54,6 @@ const GLIDE_ITEM_SELECTOR = [
   '.bbb-subject-inquiry-btn',
   '.bbb-team-pill-btn',
   '.bbb-full-back-btn',
-  '.akj-footer-cta-btn',
   '.service-feature-item',
   '.approach-box li',
   '.admission-step-item',
@@ -74,6 +69,8 @@ const SKIP_ANCESTOR_SELECTOR = [
   '.akj-navbar-wrapper',
   'header',
   'nav',
+  'footer',
+  '.akj-footer-section',
   '.home-videos-marquee-track',
   '[data-no-gsap-text="true"]',
   '[aria-hidden="true"]',

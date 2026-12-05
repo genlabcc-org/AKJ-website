@@ -1,10 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './Footer.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function FloatingMailButton() {
   return (
@@ -32,36 +28,9 @@ export function FloatingMailButton() {
 }
 
 export default function Footer() {
-  const footerRef = useRef(null);
-
-  useEffect(() => {
-    if (!footerRef.current) return;
-
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px)', () => {
-      gsap.fromTo(
-        footerRef.current,
-        { yPercent: -25 },
-        {
-          yPercent: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: 'top bottom',
-            end: 'bottom bottom',
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        }
-      );
-    });
-
-    return () => mm.revert();
-  }, []);
-
   return (
-      /* FOOTER SECTION (Curtain reveal under main content on desktop) */
-      <footer ref={footerRef} className="akj-footer-section" aria-label="Site Footer">
+      /* FOOTER SECTION */
+      <footer className="akj-footer-section" aria-label="Site Footer">
         {/* SOLID #1E459F ROYAL BLUE BACKGROUND */}
         <div className="akj-footer-bg" aria-hidden="true" />
 
