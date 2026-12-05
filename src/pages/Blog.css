@@ -33,31 +33,40 @@
   align-items: start;
 }
 
+.bbb-blog-page .bbb-hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
 .bbb-blog-page .bbb-hero-kicker {
   display: inline-block;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.6px;
   color: #000000;
 }
 
 .bbb-blog-page .bbb-hero-title {
-  font-size: 36px;
-  font-weight: 700;
+  font-size: 40px;
+  font-weight: 500;
   text-transform: uppercase;
   color: #000000;
-  letter-spacing: 0.005em;
+  letter-spacing: -0.01em;
   line-height: 1.15;
-  margin: -4px 0 24px;
+  margin: 0;
 }
 
 .bbb-blog-page .bbb-hero-desc {
   font-family: var(--font-family-light, inherit);
-  font-size: 16.5px;
-  line-height: 1.58;
+  font-size: 19px;
+  line-height: 28px;
   color: #1a1a1a;
   font-weight: 400;
+  margin: 0;
 }
 
 /* FILTER TABS BAR */

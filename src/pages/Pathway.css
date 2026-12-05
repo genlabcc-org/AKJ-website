@@ -108,15 +108,17 @@
 .bbb-pathway-left {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .bbb-pathway-kicker {
   display: inline-block;
   font-family: var(--font-family);
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 22px;
-  letter-spacing: 0.4px;
+  line-height: 1.4;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: #000000;
   margin: 0;
@@ -136,8 +138,8 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  margin: 0 0 24px 0;
-  max-width: 640px;
+  margin: 0;
+  max-width: 560px;
 }
 
 .bbb-pathway-lead {

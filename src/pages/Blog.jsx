@@ -254,10 +254,10 @@ export default function Blog() {
         <section className="bbb-hero-section">
           <div className="bbb-hero-left">
             <span className="bbb-hero-kicker">DIFFERENT PERSPECTIVES, NEW HORIZONS</span>
+            <h1 className="bbb-hero-title">WHAT&apos;S UP ?</h1>
           </div>
 
           <div className="bbb-hero-right">
-            <h1 className="bbb-hero-title">WHAT&apos;S UP ?</h1>
             <p className="bbb-hero-desc">
               Our ambition is to look beyond conventional and standardised thinking.
               We aspire to contribute sustainably to society by thinking differently.

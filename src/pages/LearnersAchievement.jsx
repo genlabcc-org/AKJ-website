@@ -108,12 +108,12 @@ export default function LearnersAchievement() {
             <span className="bbb-learners-kicker">
               LEARNERS&apos; ACHIEVEMENT CORNER
             </span>
-          </div>
-
-          <div className="bbb-learners-right">
             <h1 className="bbb-learners-heading">
               EVERY CHILD HAS SOMETHING TO BE PROUD OF
             </h1>
+          </div>
+
+          <div className="bbb-learners-right">
             <p className="bbb-learners-lead">
               Every child has something to be proud of. This is where we
               celebrate it, from a first painting in EY1 to an IGCSE project in

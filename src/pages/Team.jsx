@@ -126,10 +126,6 @@ const TEAM_GROUPS = [
         ],
       },
       {
-        ...SATHEENDIRAN_PROFILE,
-        group: 'Administration',
-      },
-      {
         slug: 'ms-nima-s',
         name: 'Ms. Nima S',
         role: 'Inventory & Resources Manager',

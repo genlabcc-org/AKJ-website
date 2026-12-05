@@ -84,12 +84,12 @@ export default function Pathway() {
         <section className="bbb-pathway-split-section">
           <div className="bbb-pathway-left">
             <span className="bbb-pathway-kicker">EY1–GRADE 10 PATHWAY</span>
-          </div>
-
-          <div className="bbb-pathway-right">
             <h1 className="bbb-pathway-heading">
               WHAT CHILDREN LEARN
             </h1>
+          </div>
+
+          <div className="bbb-pathway-right">
             <p className="bbb-pathway-lead">
               From Grade 1 to Grade 8, children follow Cambridge&apos;s subject frameworks, which describe what learners should know and be able to do at each stage. Subjects are revisited every year with growing depth, so skills keep building.
             </p>
