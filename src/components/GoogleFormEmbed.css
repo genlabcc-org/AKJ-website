@@ -1,0 +1,62 @@
+.akj-google-form-section {
+  width: 100%;
+  max-width: 768px;
+  margin: 40px auto 24px;
+}
+
+.akj-google-form-frame-wrap {
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.akj-google-form-iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background-color: #ffffff;
+}
+
+.akj-google-form-fallback {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 24px 20px;
+  background-color: #f9fafb;
+  text-align: center;
+}
+
+.akj-google-form-fallback-text {
+  margin: 0;
+  font-size: 15px;
+  color: #374151;
+}
+
+.akj-google-form-footer {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.akj-google-form-link {
+  font-size: 14px;
+  color: #1e459f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+.akj-google-form-link:hover {
+  color: #cf2a2a;
+}
+
+@media (max-width: 640px) {
+  .akj-google-form-section {
+    margin: 28px auto 16px;
+  }
+
+  .akj-google-form-iframe {
+    min-height: 540px;
+  }
+}

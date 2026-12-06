@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase, normalizeBlogRow } from '../supabase';
+import { supabase, normalizeBlogRow, cleanUrl } from '../supabase';
+import GoogleFormEmbed from '../components/GoogleFormEmbed';
 import './Blog.css';
 
 function cleanMarkdownPreview(text) {
@@ -240,6 +241,13 @@ export default function Blog() {
                   />
                 ))}
               </div>
+            )}
+
+            {activeArticle.form_url && (
+              <GoogleFormEmbed
+                url={cleanUrl(activeArticle.form_url)}
+                title={`${activeArticle.title} Form`}
+              />
             )}
           </article>
         </div>

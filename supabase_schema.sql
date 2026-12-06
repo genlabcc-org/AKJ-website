@@ -5,6 +5,7 @@ create table if not exists public.blogs (
   title text not null,
   category text,
   content text,
+  form_url text,
   thumb text,
   images text[],
   author text not null,
@@ -19,6 +20,7 @@ create table if not exists public.blogs (
 -- Ensure columns exist if public.blogs was created with an earlier schema
 alter table public.blogs add column if not exists category text;
 alter table public.blogs add column if not exists content text;
+alter table public.blogs add column if not exists form_url text;
 alter table public.blogs add column if not exists images text[];
 notify pgrst, 'reload schema';
 

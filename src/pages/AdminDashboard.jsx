@@ -6,6 +6,8 @@ import {
   BLOG_IMAGES_BUCKET,
   normalizeBlogRow,
   packLegacyBlogPayload,
+  cleanUrl,
+  getGoogleFormEmbedInfo,
   getVideoEmbedInfo,
   normalizeAdmissionRow,
 } from '../supabase';
@@ -54,12 +56,28 @@ function extractStoragePathFromUrl(url) {
   return decodeURIComponent(url.slice(idx + marker.length));
 }
 
+function detectBlogSchema(row) {
+  return {
+    checked: true,
+    hasExtendedCols:
+      Object.prototype.hasOwnProperty.call(row, 'category') &&
+      Object.prototype.hasOwnProperty.call(row, 'content') &&
+      Object.prototype.hasOwnProperty.call(row, 'images'),
+    hasFormUrlCol: Object.prototype.hasOwnProperty.call(row, 'form_url'),
+  };
+}
+
 export default function AdminDashboard() {
   const { adminUser, logout } = useAuth();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const achievementPhotoInputRef = useRef(null);
   const contentAreaRef = useRef(null);
+  const blogSchemaRef = useRef({
+    checked: false,
+    hasExtendedCols: true,
+    hasFormUrlCol: true,
+  });
 
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'blogs' | 'videos' | 'admission' | 'contact' | 'achievements'
   const [admissionChartMode, setAdmissionChartMode] = useState('stages'); // 'stages' | 'timeline'
@@ -98,12 +116,14 @@ export default function AdminDashboard() {
   const [editingBlogId, setEditingBlogId] = useState(null);
   const [blogTitle, setBlogTitle] = useState('');
   const [blogCategory, setBlogCategory] = useState('');
+  const [blogFormUrl, setBlogFormUrl] = useState('');
   const [blogDate, setBlogDate] = useState(() => formatNowShort());
   const [blogStatus, setBlogStatus] = useState('Published');
   const [blogContent, setBlogContent] = useState('');
   const [blogImages, setBlogImages] = useState([]);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [blogImageError, setBlogImageError] = useState('');
+  const [blogFormError, setBlogFormError] = useState('');
   const [blogError, setBlogError] = useState('');
   const [isPublishingBlog, setIsPublishingBlog] = useState(false);
 
@@ -166,6 +186,9 @@ export default function AdminDashboard() {
       if (blogsError) {
         setDbNotice('Supabase connected — run supabase_schema.sql in Supabase SQL Editor to create tables.');
       } else {
+        if (Array.isArray(blogsData) && blogsData.length > 0) {
+          blogSchemaRef.current = detectBlogSchema(blogsData[0]);
+        }
         setBlogs((blogsData || []).map(normalizeBlogRow));
       }
 
@@ -730,11 +753,13 @@ export default function AdminDashboard() {
     setEditingBlogId(null);
     setBlogTitle('');
     setBlogCategory('');
+    setBlogFormUrl('');
     setBlogDate(formatNowShort());
     setBlogStatus('Published');
     setBlogContent('');
     setBlogImages([]);
     setBlogImageError('');
+    setBlogFormError('');
     setBlogError('');
     setIsCreatingBlog(true);
   };
@@ -743,6 +768,7 @@ export default function AdminDashboard() {
     setEditingBlogId(item.id);
     setBlogTitle(item.title || '');
     setBlogCategory(item.category || '');
+    setBlogFormUrl(item.form_url || '');
     setBlogDate(item.publish_date || item.date || formatNowShort());
     setBlogStatus(item.status || 'Published');
     setBlogContent(item.content || '');
@@ -754,6 +780,7 @@ export default function AdminDashboard() {
           : []
     );
     setBlogImageError('');
+    setBlogFormError('');
     setBlogError('');
     setIsCreatingBlog(true);
   };
@@ -764,7 +791,25 @@ export default function AdminDashboard() {
       return;
     }
 
+    const rawFormUrl = blogFormUrl.trim();
+    const sanitizedFormUrl = rawFormUrl ? cleanUrl(rawFormUrl) : null;
+    if (rawFormUrl && !sanitizedFormUrl) {
+      setBlogFormError('Please enter a valid Google Form embed URL or <iframe> code.');
+      return;
+    }
+
+    const formEmbedInfo = sanitizedFormUrl ? getGoogleFormEmbedInfo(sanitizedFormUrl) : null;
+    if (formEmbedInfo?.isShortLink) {
+      setBlogFormError(
+        'forms.gle short links will not work in an iframe. Open the form in Google Forms → Send → < > (Embed HTML) and copy the https://docs.google.com/forms/... src URL.'
+      );
+      return;
+    }
+
+    const finalFormUrl = formEmbedInfo ? formEmbedInfo.embedSrc || formEmbedInfo.url : null;
+
     setBlogError('');
+    setBlogFormError('');
     const finalTitle = blogTitle.trim();
     const finalThumb = blogImages[0] || null;
     const wordsCount = blogContent.trim().split(/\s+/).filter(Boolean).length;
@@ -789,74 +834,76 @@ export default function AdminDashboard() {
       ...basePayload,
       category: blogCategory.trim() || null,
       content: blogContent,
+      form_url: finalFormUrl,
       images: blogImages,
     };
 
     const packedFallbackPayload = packLegacyBlogPayload(basePayload, {
       category: blogCategory.trim() || null,
       content: blogContent,
+      form_url: finalFormUrl,
       images: blogImages,
     });
 
+    const extendedWithoutFormPayload = {
+      ...packedFallbackPayload,
+      category: blogCategory.trim() || null,
+      content: blogContent,
+      images: blogImages,
+    };
+
+    const { checked, hasExtendedCols, hasFormUrlCol } = blogSchemaRef.current;
+    const candidatePayloads = [];
+    if (!checked || (hasExtendedCols && hasFormUrlCol)) {
+      candidatePayloads.push(extendedPayload);
+    }
+    if (!checked || hasExtendedCols) {
+      candidatePayloads.push(extendedWithoutFormPayload);
+    }
+    candidatePayloads.push(packedFallbackPayload);
+
     setIsPublishingBlog(true);
 
-    if (editingBlogId !== null) {
-      if (supabase) {
-        let { data, error } = await supabase
-          .from('blogs')
-          .update(extendedPayload)
-          .eq('id', editingBlogId)
-          .select()
-          .single();
+    let saveError = null;
+    if (supabase) {
+      let savedRow = null;
+      for (const payload of candidatePayloads) {
+        const query =
+          editingBlogId !== null
+            ? supabase.from('blogs').update(payload).eq('id', editingBlogId)
+            : supabase.from('blogs').insert([payload]);
+        const { data, error } = await query.select().single();
 
-        if (error) {
-          const retry = await supabase
-            .from('blogs')
-            .update(packedFallbackPayload)
-            .eq('id', editingBlogId)
-            .select()
-            .single();
-          data = retry.data;
-          error = retry.error;
+        if (!error && data) {
+          savedRow = data;
+          saveError = null;
+          break;
         }
+        saveError = error;
+      }
 
-        const updatedItem =
-          !error && data
-            ? normalizeBlogRow(data)
-            : { ...existingBlog, ...extendedPayload, id: editingBlogId };
-        setBlogs((prev) => prev.map((b) => (b.id === editingBlogId ? updatedItem : b)));
-      } else {
+      if (savedRow) {
+        blogSchemaRef.current = detectBlogSchema(savedRow);
+        const normalized = normalizeBlogRow(savedRow);
         setBlogs((prev) =>
-          prev.map((b) => (b.id === editingBlogId ? { ...b, ...extendedPayload } : b))
+          editingBlogId !== null
+            ? prev.map((b) => (b.id === editingBlogId ? normalized : b))
+            : [normalized, ...prev]
         );
       }
-    } else if (supabase) {
-      let { data, error } = await supabase
-        .from('blogs')
-        .insert([extendedPayload])
-        .select()
-        .single();
-
-      if (error) {
-        const retry = await supabase
-          .from('blogs')
-          .insert([packedFallbackPayload])
-          .select()
-          .single();
-        data = retry.data;
-        error = retry.error;
-      }
-
-      if (!error && data) {
-        setBlogs((prev) => [normalizeBlogRow(data), ...prev]);
-      } else {
-        setBlogs((prev) => [{ id: Date.now(), ...extendedPayload }, ...prev]);
-      }
+    } else if (editingBlogId !== null) {
+      setBlogs((prev) =>
+        prev.map((b) => (b.id === editingBlogId ? { ...b, ...extendedPayload } : b))
+      );
     } else {
       setBlogs((prev) => [{ id: Date.now(), ...extendedPayload }, ...prev]);
     }
 
     setIsPublishingBlog(false);
+    if (saveError) {
+      setBlogError(saveError.message || 'Unable to save blog. Please check Supabase configuration.');
+      return;
+    }
     setEditingBlogId(null);
     setIsCreatingBlog(false);
   };
@@ -1644,6 +1691,25 @@ export default function AdminDashboard() {
                     onChange={(e) => setBlogCategory(e.target.value)}
                     placeholder="Enter category or tag..."
                   />
+                </div>
+
+                <div className="logip-field-group">
+                  <label htmlFor="blog-form-url-input">Google Form Embed URL (Optional)</label>
+                  <input
+                    id="blog-form-url-input"
+                    type="text"
+                    className="logip-pill-input"
+                    value={blogFormUrl}
+                    onChange={(e) => {
+                      setBlogFormUrl(e.target.value);
+                      if (blogFormError) setBlogFormError('');
+                    }}
+                    placeholder="https://docs.google.com/forms/d/e/.../viewform?embedded=true"
+                  />
+                  <p className="logip-video-url-helper">
+                    In Google Forms click Send &rarr; &lt; &gt; (Embed HTML) and paste the src URL or iframe code. Short forms.gle links won&apos;t embed.
+                  </p>
+                  {blogFormError && <p className="logip-field-error">{blogFormError}</p>}
                 </div>
 
                 <div className="logip-field-group logip-editor-group">

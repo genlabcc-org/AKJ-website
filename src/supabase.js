@@ -15,7 +15,7 @@ export const supabase =
  * when the Supabase `blogs` table has not yet had `category`, `content`, or `images`
  * columns added via ALTER TABLE.
  */
-export function packLegacyBlogPayload(basePayload, { category, content, images }) {
+export function packLegacyBlogPayload(basePayload, { category, content, images, form_url }) {
   return {
     ...basePayload,
     avatar: JSON.stringify({
@@ -23,6 +23,7 @@ export function packLegacyBlogPayload(basePayload, { category, content, images }
       category: category || null,
       content: content || '',
       images: Array.isArray(images) ? images : [],
+      form_url: form_url || null,
       originalAvatar: basePayload.avatar ?? null,
     }),
   };
@@ -42,6 +43,7 @@ export function normalizeBlogRow(row) {
         ...row,
         category: row.category || parsed.category || null,
         content: row.content || parsed.content || '',
+        form_url: row.form_url || parsed.form_url || null,
         images:
           Array.isArray(row.images) && row.images.length > 0
             ? row.images
@@ -58,6 +60,90 @@ export function normalizeBlogRow(row) {
   }
 
   return row;
+}
+
+/**
+ * Sanitizes and extracts an HTTP(S) URL from plain input or a pasted
+ * Google Forms `<iframe src="...">` embed snippet.
+ */
+export function cleanUrl(rawInput) {
+  if (!rawInput || typeof rawInput !== 'string') return '';
+  let candidate = rawInput.trim();
+  if (!candidate) return '';
+
+  const iframeSrcMatch = candidate.match(/<iframe[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
+  if (iframeSrcMatch && iframeSrcMatch[1]) {
+    candidate = iframeSrcMatch[1].trim();
+  }
+
+  candidate = candidate.replace(/^["']|["']$/g, '').trim();
+  if (!candidate) return '';
+
+  if (/^(?:javascript|data|vbscript):/i.test(candidate)) {
+    return '';
+  }
+
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate)) {
+    candidate = `https://${candidate}`;
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    return parsed.toString();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Resolves a stored or pasted Google Form URL into an embeddable iframe src,
+ * detecting `forms.gle` short links that browsers refuse to frame.
+ */
+export function getGoogleFormEmbedInfo(rawUrl) {
+  const url = cleanUrl(rawUrl);
+  if (!url) return null;
+
+  try {
+    const parsed = new URL(url);
+    const hostname = parsed.hostname.toLowerCase();
+
+    if (hostname === 'forms.gle' || hostname.endsWith('.forms.gle')) {
+      return {
+        url,
+        embedSrc: null,
+        isShortLink: true,
+        isGoogleForm: true,
+      };
+    }
+
+    if (hostname === 'docs.google.com' && parsed.pathname.includes('/forms')) {
+      const embedUrl = new URL(url);
+      if (embedUrl.pathname.endsWith('/edit')) {
+        embedUrl.pathname = embedUrl.pathname.replace(/\/edit$/, '/viewform');
+      }
+      if (embedUrl.pathname.includes('/viewform')) {
+        embedUrl.searchParams.set('embedded', 'true');
+      }
+      return {
+        url,
+        embedSrc: embedUrl.toString(),
+        isShortLink: false,
+        isGoogleForm: true,
+      };
+    }
+
+    return {
+      url,
+      embedSrc: url,
+      isShortLink: false,
+      isGoogleForm: false,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**
