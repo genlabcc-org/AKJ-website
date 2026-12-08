@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { supabase } from '../supabase';
 import {
   normalizeAchievementCategoryId,
@@ -16,6 +16,95 @@ const GRADE_FILTER_OPTIONS = [
   { id: 'lower-sec', label: 'Lower Secondary (Grades 6–8)' },
   { id: 'igcse', label: 'Upper Secondary (Grades 9–10)' },
 ];
+
+function AchievementCard({ card, onOpenModal }) {
+  const [expanded, setExpanded] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const descRef = useRef(null);
+
+  const stageLabel = card.stage || getAchievementStageLabel(card.grade);
+  const cardTitle = card.title || card.focus || `${stageLabel} Milestone`;
+  const cardDesc = card.description || card.highlight || '';
+  const cardPhoto = card.photo || card.image;
+
+  useEffect(() => {
+    const el = descRef.current;
+    if (!el || expanded) return;
+
+    const checkOverflow = () => {
+      setIsOverflowing(el.scrollHeight > el.clientHeight + 2);
+    };
+
+    checkOverflow();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(checkOverflow);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+
+    window.addEventListener('resize', checkOverflow);
+    return () => window.removeEventListener('resize', checkOverflow);
+  }, [cardDesc, expanded]);
+
+  return (
+    <article
+      className={`bbb-learner-card ${cardPhoto ? 'has-image' : ''} ${expanded ? 'is-expanded' : ''}`}
+      onClick={() => {
+        if (cardPhoto) {
+          onOpenModal({
+            ...card,
+            stageLabel,
+            cardTitle,
+            cardDesc,
+            cardPhoto,
+          });
+        }
+      }}
+      style={{ cursor: cardPhoto ? 'pointer' : 'default' }}
+    >
+      {cardPhoto && (
+        <div className="bbb-learner-photo-wrap">
+          <img
+            src={cardPhoto}
+            alt={`${cardTitle} - ${card.grade}`}
+            className="bbb-learner-photo"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <div className="bbb-learner-card-content">
+        <div className="bbb-learner-card-header">
+          <span className="bbb-learner-stage-pill">{stageLabel}</span>
+          <span className="bbb-learner-grades-tag">{card.grade}</span>
+        </div>
+
+        <div className="bbb-learner-card-body" data-no-gsap-text="true">
+          <h2 className="bbb-learner-card-title">{cardTitle}</h2>
+          <p
+            ref={descRef}
+            className={`bbb-learner-card-desc ${expanded ? 'expanded' : 'clamped'}`}
+          >
+            {cardDesc}
+          </p>
+          {(isOverflowing || expanded) && (
+            <button
+              type="button"
+              className="bbb-learner-readmore-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setExpanded((prev) => !prev);
+              }}
+              aria-expanded={expanded}
+            >
+              {expanded ? 'Show less' : 'Read more'}
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function LearnersAchievement() {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -215,66 +304,13 @@ export default function LearnersAchievement() {
                 {/* RIGHT: DYNAMIC ACHIEVEMENT CARDS GRID */}
                 <div className="bbb-learners-group-right">
                   <div className="bbb-learners-cards-grid">
-                    {cat.cards.map((card, idx) => {
-                      const stageLabel =
-                        card.stage || getAchievementStageLabel(card.grade);
-                      const cardTitle =
-                        card.title || card.focus || `${stageLabel} Milestone`;
-                      const cardDesc =
-                        card.description || card.highlight || '';
-                      const cardPhoto = card.photo || card.image;
-                      const cardKey =
-                        card.id ?? `${cat.id}-${card.grade}-${idx}`;
-
-                      return (
-                        <article
-                          key={cardKey}
-                          className={`bbb-learner-card ${cardPhoto ? 'has-image' : ''}`}
-                          onClick={() => {
-                            if (cardPhoto) {
-                              setSelectedAchievement({
-                                ...card,
-                                stageLabel,
-                                cardTitle,
-                                cardDesc,
-                                cardPhoto,
-                              });
-                            }
-                          }}
-                          style={{ cursor: cardPhoto ? 'pointer' : 'default' }}
-                        >
-                          {cardPhoto && (
-                            <div className="bbb-learner-photo-wrap">
-                              <img
-                                src={cardPhoto}
-                                alt={`${cardTitle} - ${card.grade}`}
-                                className="bbb-learner-photo"
-                                loading="lazy"
-                              />
-                            </div>
-                          )}
-                          <div className="bbb-learner-card-content">
-                            <div className="bbb-learner-card-header">
-                              <span className="bbb-learner-stage-pill">
-                                {stageLabel}
-                              </span>
-                              <span className="bbb-learner-grades-tag">
-                                {card.grade}
-                              </span>
-                            </div>
-
-                            <div className="bbb-learner-card-body">
-                              <h2 className="bbb-learner-card-title">
-                                {cardTitle}
-                              </h2>
-                              <p className="bbb-learner-card-desc">
-                                {cardDesc}
-                              </p>
-                            </div>
-                          </div>
-                        </article>
-                      );
-                    })}
+                    {cat.cards.map((card, idx) => (
+                      <AchievementCard
+                        key={card.id ?? `${cat.id}-${card.grade}-${idx}`}
+                        card={card}
+                        onOpenModal={setSelectedAchievement}
+                      />
+                    ))}
                   </div>
                 </div>
               </div>
