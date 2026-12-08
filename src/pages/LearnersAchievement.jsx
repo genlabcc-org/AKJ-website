@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { supabase } from '../supabase';
 import {
   normalizeAchievementCategoryId,
@@ -112,6 +113,15 @@ export default function LearnersAchievement() {
   const [liveAchievements, setLiveAchievements] = useState([]);
   const [loadingAchievements, setLoadingAchievements] = useState(Boolean(supabase));
   const [selectedAchievement, setSelectedAchievement] = useState(null);
+
+  useEffect(() => {
+    if (!selectedAchievement) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedAchievement(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedAchievement]);
 
   // Load published achievements from Supabase database
   useEffect(() => {
@@ -319,57 +329,62 @@ export default function LearnersAchievement() {
         </div>
       </div>
 
-      {/* LIGHTBOX MODAL FOR ACHIEVEMENT PHOTO */}
-      {selectedAchievement && (
-        <div
-          className="bbb-achievement-modal-backdrop"
-          onClick={() => setSelectedAchievement(null)}
-        >
+      {/* LIGHTBOX MODAL FOR ACHIEVEMENT PHOTO (Portaled to document.body so position:fixed centers in viewport regardless of ScrollSmoother transform) */}
+      {selectedAchievement &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="bbb-achievement-modal"
-            onClick={(e) => e.stopPropagation()}
+            className="bbb-achievement-modal-backdrop"
+            onClick={() => setSelectedAchievement(null)}
+            role="dialog"
+            aria-modal="true"
           >
-            <button
-              type="button"
-              className="bbb-achievement-modal-close"
-              onClick={() => setSelectedAchievement(null)}
-              aria-label="Close achievement detail"
+            <div
+              className="bbb-achievement-modal"
+              onClick={(e) => e.stopPropagation()}
             >
-              &times;
-            </button>
-            {selectedAchievement.cardPhoto && (
-              <div className="bbb-achievement-modal-media">
-                <img
-                  src={selectedAchievement.cardPhoto}
-                  alt={`${selectedAchievement.cardTitle} - ${selectedAchievement.grade}`}
-                />
-              </div>
-            )}
-            <div className="bbb-achievement-modal-body">
-              <div className="bbb-learner-card-header">
-                <span className="bbb-learner-stage-pill">
-                  {selectedAchievement.stageLabel ||
-                    selectedAchievement.category}
-                </span>
-                <span className="bbb-learner-grades-tag">
-                  {selectedAchievement.grade}
-                </span>
-              </div>
-              {selectedAchievement.cardTitle && (
-                <h3
-                  className="bbb-learner-card-title"
-                  style={{ marginBottom: '10px' }}
-                >
-                  {selectedAchievement.cardTitle}
-                </h3>
+              <button
+                type="button"
+                className="bbb-achievement-modal-close"
+                onClick={() => setSelectedAchievement(null)}
+                aria-label="Close achievement detail"
+              >
+                &times;
+              </button>
+              {selectedAchievement.cardPhoto && (
+                <div className="bbb-achievement-modal-media">
+                  <img
+                    src={selectedAchievement.cardPhoto}
+                    alt={`${selectedAchievement.cardTitle} - ${selectedAchievement.grade}`}
+                  />
+                </div>
               )}
-              <p className="bbb-achievement-modal-desc">
-                {selectedAchievement.cardDesc}
-              </p>
+              <div className="bbb-achievement-modal-body">
+                <div className="bbb-learner-card-header">
+                  <span className="bbb-learner-stage-pill">
+                    {selectedAchievement.stageLabel ||
+                      selectedAchievement.category}
+                  </span>
+                  <span className="bbb-learner-grades-tag">
+                    {selectedAchievement.grade}
+                  </span>
+                </div>
+                {selectedAchievement.cardTitle && (
+                  <h3
+                    className="bbb-learner-card-title"
+                    style={{ marginBottom: '10px' }}
+                  >
+                    {selectedAchievement.cardTitle}
+                  </h3>
+                )}
+                <p className="bbb-achievement-modal-desc">
+                  {selectedAchievement.cardDesc}
+                </p>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

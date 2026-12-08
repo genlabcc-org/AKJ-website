@@ -344,12 +344,17 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
 }
 
+.bbb-learner-card.has-image {
+  padding: 14px 14px 0;
+}
+
 .bbb-learner-photo-wrap {
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background-color: #efefef;
   position: relative;
+  border-radius: 4px;
 }
 
 .bbb-learner-photo {
@@ -371,6 +376,10 @@
   justify-content: flex-start;
   padding: 24px 24px 22px;
   flex: 1;
+}
+
+.bbb-learner-card.has-image .bbb-learner-card-content {
+  padding: 18px 10px 22px;
 }
 
 .bbb-learner-card-header {
@@ -524,12 +533,12 @@
 .bbb-achievement-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.68);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  z-index: 300;
+  padding: 24px;
+  z-index: 10000;
 }
 
 .bbb-achievement-modal {
@@ -545,8 +554,8 @@
 
 .bbb-achievement-modal-close {
   position: absolute;
-  top: 12px;
-  right: 14px;
+  top: 24px;
+  right: 24px;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -564,16 +573,20 @@
 
 .bbb-achievement-modal-media {
   width: 100%;
-  max-height: 440px;
-  background-color: #111111;
+  max-height: 460px;
+  padding: 16px 16px 0;
+  background-color: #ffffff;
+  box-sizing: border-box;
   overflow: hidden;
 }
 
 .bbb-achievement-modal-media img {
   width: 100%;
-  max-height: 440px;
+  max-height: 428px;
   object-fit: contain;
   display: block;
+  border-radius: 4px;
+  background-color: #f4f4f4;
 }
 
 .bbb-achievement-modal-body {
