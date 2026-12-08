@@ -977,7 +977,8 @@
 .logip-live-card-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   font-size: 11px;
 }
 
@@ -1533,7 +1534,7 @@
 
 .logip-achievement-textarea {
   width: 100%;
-  min-height: 170px;
+  min-height: 120px;
   border: 1px solid #d1d5db;
   border-radius: 14px;
   padding: 14px 16px;
@@ -1548,6 +1549,140 @@
 
 .logip-achievement-textarea:focus {
   border-color: #93c5fd;
+}
+
+.logip-grade-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.logip-grade-summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logip-grade-count {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.logip-grade-clear-btn {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #dc2626;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.logip-grade-clear-btn:hover {
+  background-color: #fef2f2;
+}
+
+.logip-grade-picker {
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background-color: #ffffff;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.logip-grade-custom-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.logip-grade-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.logip-grade-stage-card {
+  background-color: #f9fafb;
+  border: 1px solid #eceef2;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.logip-grade-stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.logip-grade-stage-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #374151;
+}
+
+.logip-grade-stage-all-btn {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1e459f;
+  padding: 1px 6px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.logip-grade-stage-all-btn:hover,
+.logip-grade-stage-all-btn.active {
+  background-color: #dbeafe;
+  color: #1e3a8a;
+}
+
+.logip-grade-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.logip-grade-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: all 0.15s ease;
+}
+
+.logip-grade-pill:hover {
+  border-color: #93c5fd;
+  background-color: #f0f7ff;
+}
+
+.logip-grade-pill.active {
+  background-color: #1e459f;
+  border-color: #1e459f;
+  color: #ffffff;
+}
+
+@media (max-width: 680px) {
+  .logip-grade-groups-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* =========================================================

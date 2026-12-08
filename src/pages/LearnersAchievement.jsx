@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { supabase } from '../supabase';
 import {
   normalizeAchievementCategoryId,
-  getAchievementGradeStage,
+  getAchievementGradeStages,
   getAchievementStageLabel,
   DEFAULT_CATEGORY_DEFINITIONS,
   DEFAULT_ACHIEVEMENTS_SEED,
@@ -179,11 +179,11 @@ export default function LearnersAchievement() {
       // Raw cards for this category: live database achievements take precedence if available
       const rawCards = liveForCat.length > 0 ? liveForCat : defaultForCat;
 
-      // Filter by active grade tab
+      // Filter by active grade tab (supports multi-grade selections spanning stages)
       const filteredCards = rawCards.filter((card) => {
         if (activeGradeFilter === 'all') return true;
-        const stage = getAchievementGradeStage(card.grade);
-        return stage === activeGradeFilter;
+        const stages = getAchievementGradeStages(card.grade);
+        return stages.includes(activeGradeFilter);
       });
 
       return {

@@ -10,21 +10,119 @@ export const ACHIEVEMENT_CATEGORIES = [
 export const ACHIEVEMENT_GRADE_GROUPS = [
   {
     group: 'Early Years (Ages 3–6)',
-    options: ['EY1 (Pre-KG)', 'EY2 (LKG)', 'EY3 (UKG)', 'Early Years (All)', 'EY1, EY2, EY3'],
+    shortGroup: 'Early Years',
+    options: ['EY1 (Pre-KG)', 'EY2 (LKG)', 'EY3 (UKG)'],
   },
   {
     group: 'Cambridge Primary (Ages 5–11)',
-    options: ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Primary (All)', 'Grade 1 – Grade 5'],
+    shortGroup: 'Cambridge Primary',
+    options: ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5'],
   },
   {
     group: 'Cambridge Lower Secondary (Ages 11–14)',
-    options: ['Grade 6', 'Grade 7', 'Grade 8', 'Lower Secondary (All)', 'Grade 6 – Grade 8'],
+    shortGroup: 'Lower Secondary',
+    options: ['Grade 6', 'Grade 7', 'Grade 8'],
   },
   {
     group: 'Cambridge Upper Secondary / IGCSE (Ages 14–16)',
-    options: ['Grade 9', 'Grade 10', 'Upper Secondary (All)', 'Grade 9 – Grade 10'],
+    shortGroup: 'Upper Secondary / IGCSE',
+    options: ['Grade 9', 'Grade 10'],
   },
 ];
+
+const CANONICAL_GRADE_ORDER = ACHIEVEMENT_GRADE_GROUPS.flatMap((grp) => grp.options);
+
+const LEGACY_GRADE_MAP = {
+  'ey1 (pre-kg)': ['EY1 (Pre-KG)'],
+  ey1: ['EY1 (Pre-KG)'],
+  'pre-kg': ['EY1 (Pre-KG)'],
+  'ey2 (lkg)': ['EY2 (LKG)'],
+  ey2: ['EY2 (LKG)'],
+  lkg: ['EY2 (LKG)'],
+  'ey3 (ukg)': ['EY3 (UKG)'],
+  ey3: ['EY3 (UKG)'],
+  ukg: ['EY3 (UKG)'],
+  'early years (all)': ['EY1 (Pre-KG)', 'EY2 (LKG)', 'EY3 (UKG)'],
+  'ey1, ey2, ey3': ['EY1 (Pre-KG)', 'EY2 (LKG)', 'EY3 (UKG)'],
+  'primary (all)': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5'],
+  'grade 1 – grade 5': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5'],
+  'grade 1 - grade 5': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5'],
+  'lower secondary (all)': ['Grade 6', 'Grade 7', 'Grade 8'],
+  'grade 6 – grade 8': ['Grade 6', 'Grade 7', 'Grade 8'],
+  'grade 6 - grade 8': ['Grade 6', 'Grade 7', 'Grade 8'],
+  'upper secondary (all)': ['Grade 9', 'Grade 10'],
+  'grade 9 – grade 10': ['Grade 9', 'Grade 10'],
+  'grade 9 - grade 10': ['Grade 9', 'Grade 10'],
+};
+
+const STAGE_LABELS = {
+  ey: 'Early Years',
+  primary: 'Primary',
+  'lower-sec': 'Lower Secondary',
+  igcse: 'Upper Secondary',
+};
+
+function sortAndDedupeGrades(grades) {
+  const unique = [];
+  const seen = new Set();
+
+  for (const item of grades) {
+    const trimmed = String(item || '').trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    unique.push(trimmed);
+  }
+
+  return unique.sort((a, b) => {
+    const idxA = CANONICAL_GRADE_ORDER.indexOf(a);
+    const idxB = CANONICAL_GRADE_ORDER.indexOf(b);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
+
+export function parseAchievementGrades(gradeValue) {
+  if (!gradeValue) return [];
+
+  const tokens = [];
+  if (Array.isArray(gradeValue)) {
+    tokens.push(...gradeValue);
+  } else {
+    const raw = String(gradeValue).trim();
+    if (!raw) return [];
+    const directLegacy = LEGACY_GRADE_MAP[raw.toLowerCase()];
+    if (directLegacy) {
+      return [...directLegacy];
+    }
+    tokens.push(...raw.split(',').map((part) => part.trim()).filter(Boolean));
+  }
+
+  const expanded = [];
+  for (const token of tokens) {
+    const trimmed = String(token || '').trim();
+    if (!trimmed) continue;
+    const mapped = LEGACY_GRADE_MAP[trimmed.toLowerCase()];
+    if (mapped) {
+      expanded.push(...mapped);
+      continue;
+    }
+    const canonical = CANONICAL_GRADE_ORDER.find(
+      (opt) => opt.toLowerCase() === trimmed.toLowerCase()
+    );
+    expanded.push(canonical || trimmed);
+  }
+
+  return sortAndDedupeGrades(expanded);
+}
+
+export function formatAchievementGrades(selectedGrades) {
+  if (!Array.isArray(selectedGrades)) {
+    return String(selectedGrades || '').trim();
+  }
+  return sortAndDedupeGrades(selectedGrades).join(', ');
+}
 
 export function normalizeAchievementCategoryId(category) {
   const val = String(category || '').trim().toLowerCase();
@@ -37,43 +135,41 @@ export function normalizeAchievementCategoryId(category) {
   return 'academics';
 }
 
-export function getAchievementGradeStage(grade) {
+export function getAchievementGradeStages(grade) {
   const val = String(grade || '').trim().toLowerCase();
+  if (!val) return ['primary'];
+
+  const stages = [];
   if (
-    val.includes('ey') ||
+    /\bey\s*[1-3]\b/.test(val) ||
     val.includes('pre-kg') ||
     val.includes('lkg') ||
     val.includes('ukg') ||
     val.includes('early')
   ) {
-    return 'ey';
+    stages.push('ey');
   }
-  if (/grade\s*[1-5]\b/.test(val) || val.includes('primary')) {
-    return 'primary';
+  if (/\bgrade\s*[1-5]\b/.test(val) || val.includes('primary')) {
+    stages.push('primary');
   }
-  if (/grade\s*[6-8]\b/.test(val) || val.includes('lower')) {
-    return 'lower-sec';
+  if (/\bgrade\s*[6-8]\b/.test(val) || val.includes('lower')) {
+    stages.push('lower-sec');
   }
-  if (/grade\s*(9|10)\b/.test(val) || val.includes('upper') || val.includes('igcse')) {
-    return 'igcse';
+  if (/\bgrade\s*(?:9|10)\b/.test(val) || val.includes('upper') || val.includes('igcse')) {
+    stages.push('igcse');
   }
-  return 'primary';
+
+  return stages.length > 0 ? stages : ['primary'];
+}
+
+export function getAchievementGradeStage(grade) {
+  return getAchievementGradeStages(grade)[0];
 }
 
 export function getAchievementStageLabel(grade) {
-  const stage = getAchievementGradeStage(grade);
-  switch (stage) {
-    case 'ey':
-      return 'Early Years';
-    case 'primary':
-      return 'Primary';
-    case 'lower-sec':
-      return 'Lower Secondary';
-    case 'igcse':
-      return 'Upper Secondary';
-    default:
-      return 'Milestone';
-  }
+  const stages = getAchievementGradeStages(grade);
+  if (stages.length >= 4) return 'Whole School';
+  return stages.map((stage) => STAGE_LABELS[stage] || 'Milestone').join(' · ');
 }
 
 export const DEFAULT_CATEGORY_DEFINITIONS = [

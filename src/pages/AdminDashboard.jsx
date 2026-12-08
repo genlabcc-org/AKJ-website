@@ -15,6 +15,8 @@ import {
   ACHIEVEMENT_CATEGORIES,
   ACHIEVEMENT_GRADE_GROUPS,
   DEFAULT_ACHIEVEMENTS_SEED,
+  parseAchievementGrades,
+  formatAchievementGrades,
 } from '../utils/achievementConfig';
 import {
   uploadAchievementPhotoToR2,
@@ -148,7 +150,7 @@ export default function AdminDashboard() {
   // Create / Edit Achievement full-page state
   const [editingAchievementId, setEditingAchievementId] = useState(null);
   const [achievementCategory, setAchievementCategory] = useState(ACHIEVEMENT_CATEGORIES[0]);
-  const [achievementGrade, setAchievementGrade] = useState('');
+  const [achievementGrades, setAchievementGrades] = useState([]);
   const [achievementTitle, setAchievementTitle] = useState('');
   const [achievementPhoto, setAchievementPhoto] = useState('');
   const [achievementDescription, setAchievementDescription] = useState('');
@@ -1115,10 +1117,31 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleToggleAchievementGrade = (gradeLabel) => {
+    setAchievementGrades((prev) => {
+      const next = prev.includes(gradeLabel)
+        ? prev.filter((item) => item !== gradeLabel)
+        : [...prev, gradeLabel];
+      return parseAchievementGrades(next);
+    });
+    if (achievementError) setAchievementError('');
+  };
+
+  const handleToggleAchievementStage = (stageOptions) => {
+    setAchievementGrades((prev) => {
+      const allSelected = stageOptions.every((opt) => prev.includes(opt));
+      const next = allSelected
+        ? prev.filter((item) => !stageOptions.includes(item))
+        : [...prev, ...stageOptions];
+      return parseAchievementGrades(next);
+    });
+    if (achievementError) setAchievementError('');
+  };
+
   const handleOpenCreateAchievement = () => {
     setEditingAchievementId(null);
     setAchievementCategory(ACHIEVEMENT_CATEGORIES[0]);
-    setAchievementGrade('');
+    setAchievementGrades([]);
     setAchievementTitle('');
     setAchievementPhoto('');
     setAchievementDescription('');
@@ -1132,7 +1155,7 @@ export default function AdminDashboard() {
   const handleOpenEditAchievement = (item) => {
     setEditingAchievementId(item.id);
     setAchievementCategory(item.category || ACHIEVEMENT_CATEGORIES[0]);
-    setAchievementGrade(item.grade || '');
+    setAchievementGrades(parseAchievementGrades(item.grade));
     setAchievementTitle(item.title || item.focus || '');
     setAchievementPhoto(item.photo || '');
     setAchievementDescription(item.description || '');
@@ -1144,12 +1167,13 @@ export default function AdminDashboard() {
   };
 
   const handleSaveAchievement = async () => {
+    const formattedGrade = formatAchievementGrades(achievementGrades);
     if (!achievementCategory.trim()) {
       setAchievementError('Please select a category.');
       return;
     }
-    if (!achievementGrade.trim()) {
-      setAchievementError('Please select a grade.');
+    if (!formattedGrade) {
+      setAchievementError('Please select at least one grade.');
       return;
     }
     if (!achievementPhoto.trim()) {
@@ -1166,7 +1190,7 @@ export default function AdminDashboard() {
 
     const payload = {
       category: achievementCategory.trim(),
-      grade: achievementGrade.trim(),
+      grade: formattedGrade,
       title: achievementTitle.trim(),
       photo: achievementPhoto.trim(),
       description: achievementDescription.trim(),
@@ -2666,9 +2690,6 @@ export default function AdminDashboard() {
                 <h1 className="logip-create-title">
                   {editingAchievementId !== null ? 'Edit Achievement' : 'Add New Achievement'}
                 </h1>
-                <p className="logip-create-subtitle">
-                  Upload photo to Cloudflare R2 and publish to Learners&apos; Achievement Corner.
-                </p>
               </div>
 
               <div className="logip-create-actions">
@@ -2722,29 +2743,96 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="logip-field-group">
-                  <label htmlFor="achievement-grade-select">Grade</label>
-                  <select
-                    id="achievement-grade-select"
-                    className="logip-pill-input"
-                    value={achievementGrade}
-                    onChange={(e) => {
-                      setAchievementGrade(e.target.value);
-                      if (achievementError) setAchievementError('');
-                    }}
-                  >
-                    <option value="" disabled>
-                      Select Grade / Stage
-                    </option>
-                    {ACHIEVEMENT_GRADE_GROUPS.map((grp) => (
-                      <optgroup key={grp.group} label={grp.group}>
-                        {grp.options.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
+                  <div className="logip-grade-label-row">
+                    <label>Grade (Select Multiple)</label>
+                    <div className="logip-grade-summary-actions">
+                      <span className="logip-grade-count">
+                        {achievementGrades.length > 0
+                          ? `${achievementGrades.length} selected`
+                          : 'None selected'}
+                      </span>
+                      {achievementGrades.length > 0 && (
+                        <button
+                          type="button"
+                          className="logip-grade-clear-btn"
+                          onClick={() => {
+                            setAchievementGrades([]);
+                            if (achievementError) setAchievementError('');
+                          }}
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="logip-grade-picker" role="group" aria-label="Grade selection">
+                    {achievementGrades.some(
+                      (g) => !ACHIEVEMENT_GRADE_GROUPS.some((grp) => grp.options.includes(g))
+                    ) && (
+                        <div className="logip-grade-custom-row">
+                          {achievementGrades
+                            .filter(
+                              (g) =>
+                                !ACHIEVEMENT_GRADE_GROUPS.some((grp) => grp.options.includes(g))
+                            )
+                            .map((customGrade) => (
+                              <button
+                                key={customGrade}
+                                type="button"
+                                role="checkbox"
+                                aria-checked="true"
+                                className="logip-grade-pill active"
+                                onClick={() => handleToggleAchievementGrade(customGrade)}
+                              >
+                                <span>{customGrade}</span>
+                                <span aria-hidden="true">&times;</span>
+                              </button>
+                            ))}
+                        </div>
+                      )}
+
+                    <div className="logip-grade-groups-grid">
+                      {ACHIEVEMENT_GRADE_GROUPS.map((grp) => {
+                        const allStageSelected = grp.options.every((opt) =>
+                          achievementGrades.includes(opt)
+                        );
+                        return (
+                          <div key={grp.group} className="logip-grade-stage-card">
+                            <div className="logip-grade-stage-header">
+                              <span className="logip-grade-stage-title">
+                                {grp.shortGroup || grp.group}
+                              </span>
+                              <button
+                                type="button"
+                                className={`logip-grade-stage-all-btn ${allStageSelected ? 'active' : ''}`}
+                                onClick={() => handleToggleAchievementStage(grp.options)}
+                              >
+                                {allStageSelected ? 'Unselect all' : 'Select all'}
+                              </button>
+                            </div>
+                            <div className="logip-grade-pills-wrap">
+                              {grp.options.map((opt) => {
+                                const isSelected = achievementGrades.includes(opt);
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    role="checkbox"
+                                    aria-checked={isSelected}
+                                    className={`logip-grade-pill ${isSelected ? 'active' : ''}`}
+                                    onClick={() => handleToggleAchievementGrade(opt)}
+                                  >
+                                    {opt}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="logip-field-group">
@@ -2869,7 +2957,7 @@ export default function AdminDashboard() {
                       <div className="logip-live-card-meta">
                         <span className="logip-live-tag">{achievementCategory}</span>
                         <span className="logip-live-date">
-                          {achievementGrade || 'Select Grade'}
+                          {formatAchievementGrades(achievementGrades) || 'Select Grade(s)'}
                         </span>
                       </div>
                       <p className="logip-live-card-desc">
@@ -2900,7 +2988,7 @@ export default function AdminDashboard() {
                         ? 'Review and manage student admission applications below.'
                         : activeTab === 'contact'
                           ? 'Review and respond to contact form inquiries below.'
-                          : 'Upload learner achievement photos to Cloudflare R2 and manage records in Supabase.'}
+                          : 'Manage learner achievements below.'}
                   {dbNotice && <span className="logip-db-hint"> ({dbNotice})</span>}
                 </p>
               </div>
