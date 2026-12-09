@@ -105,19 +105,19 @@
 .akj-footer-card-inner {
   display: flex;
   flex-direction: column;
-  padding: 28px 20px 24px;
+  padding: 28px 20px 32px;
   box-sizing: border-box;
 }
 
 @media (min-width: 640px) {
   .akj-footer-card-inner {
-    padding: 44px 32px 28px;
+    padding: 44px 32px 38px;
   }
 }
 
 @media (min-width: 1024px) {
   .akj-footer-card-inner {
-    padding: clamp(38px, 4vw, 56px) clamp(32px, 3.8vw, 64px) 28px;
+    padding: clamp(38px, 4vw, 56px) clamp(32px, 3.8vw, 64px) clamp(34px, 3.2vw, 44px);
   }
 }
 
@@ -445,4 +445,70 @@
 
 .akj-footer-legal-link:hover {
   color: #1E459F;
+}
+
+/* --------------------------------------------------------------------------
+   7. Full-Width Bottom Developer Credit Bar (#1E459F with GenLab White Logo)
+   -------------------------------------------------------------------------- */
+.akj-footer-credit-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background-color: #1E459F;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.akj-footer-credit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-decoration: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.akj-footer-credit-link:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.akj-footer-credit-label {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.72);
+  filter: blur(0.35px);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.akj-footer-credit-logo {
+  height: 28px;
+  width: auto;
+  max-width: 145px;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 639px) {
+  .akj-footer-credit-bar {
+    padding: 14px 16px;
+  }
+
+  .akj-footer-credit-link {
+    gap: 10px;
+  }
+
+  .akj-footer-credit-label {
+    font-size: 12px;
+  }
+
+  .akj-footer-credit-logo {
+    height: 24px;
+  }
 }

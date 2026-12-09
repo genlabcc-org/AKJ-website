@@ -198,13 +198,27 @@ export default function Footer() {
               </div>
             </div>
           </div>
-
-          {/* FULL-WIDTH BOTTOM SUB-FOOTER BAR */}
-          <div className="akj-footer-bottom-bar">
-
-          </div>
         </div>
       </div>
-    </footer>
+
+      {/* FULL-WIDTH BOTTOM DEVELOPER CREDIT BAR (#1E459F WITH WHITE LOGO) */}
+      <div className="akj-footer-credit-bar">
+        <a
+          href="https://www.genlab.cc/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="akj-footer-credit-link"
+          aria-label="Developed by GenLab — Visit https://www.genlab.cc/"
+        >
+          <span className="akj-footer-credit-label">Developed by</span>
+          <img
+            src="/images/GenLab%20White%20Logo.png"
+            alt="GenLab — The Gen Z Creators' Space"
+            className="akj-footer-credit-logo"
+            loading="lazy"
+          />
+        </a>
+      </div>
+      </footer>
   );
 }
