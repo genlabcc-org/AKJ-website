@@ -216,5 +216,65 @@ create policy "Allow all operations on achievements"
   using (true)
   with check (true);
 
+-- Table for Website Team Members (managed live from AKJ_System Admin -> Team tab)
+create table if not exists public.team_members (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  qualifications text,
+  role text not null,
+  group_id text not null check (
+    group_id in (
+      'leadership',
+      'administration',
+      'coordinators',
+      'facilitators',
+      'early-years',
+      'front-office'
+    )
+  ),
+  initials text,
+  photo text,
+  stage text,
+  quote text,
+  bio text[] not null default '{}',
+  focus_areas text[] not null default '{}',
+  display_order integer not null default 0,
+  is_visible boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.team_members enable row level security;
+
+drop policy if exists "Public read visible team members" on public.team_members;
+create policy "Public read visible team members" on public.team_members
+  for select to public
+  using (is_visible = true);
+
+-- Enable Realtime updates for public.team_members (idempotent)
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'team_members'
+  ) then
+    alter publication supabase_realtime add table public.team_members;
+  end if;
+end $$;
+
+-- Public storage bucket for team member portraits
+insert into storage.buckets (id, name, public)
+values ('team-photos', 'team-photos', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Public read access on team-photos" on storage.objects;
+create policy "Public read access on team-photos"
+  on storage.objects for select
+  using (bucket_id = 'team-photos');
+
 notify pgrst, 'reload schema';
 

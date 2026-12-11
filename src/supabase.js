@@ -6,6 +6,7 @@ const supabaseKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const BLOG_IMAGES_BUCKET = 'blog-images';
+export const TEAM_PHOTOS_BUCKET = 'team-photos';
 
 export const supabase =
   supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
